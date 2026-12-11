@@ -1,49 +1,75 @@
 # ============================================================
 # .github/workflows/pre-release.yml (ALL-PY-SRC-PYPI-REPOS)
 # ============================================================
-# Updated: 2026-08-12
+# Updated: 2026-12-11
 #
 # WHY: Validate tagged Python package artifacts before release.
 # REQ: Reusable by PyPI package repositories.
 # OBS: Generic only; repo-specific artifact checks belong in separate workflows.
 
+# ============================================================
+# === ACTIONS TAB NAME FOR THIS WORKFLOW ===
+# ============================================================
+
 name: Pre-Release Checks and Build
+
+# ============================================================
+# === TRIGGER ON ===
+# ============================================================
 
 on:
   workflow_call:     # WHY: Allow calling from PyPI repos in this org.
   workflow_dispatch: # WHY: Allow manual trigger for pre-release checks if needed.
 
-permissions: # WHY: Use least privileges required.
+# ============================================================
+# === PERMISSIONS/CONCURRENCY/ENVIRONMENT ===
+# ============================================================
+
+permissions:
+  # WHY: Establish least-privilege defaults.
+  # Jobs explicitly request additional permissions as needed.
   contents: read
 
 env:
   PYTHONUNBUFFERED: "1"       # WHY: Real-time logging.
   PYTHONIOENCODING: "utf-8"   # WHY: Ensure UTF-8 encoding for international characters.
+  UV_FROZEN: "1" # WHY: Use the committed lockfile without updating it.
+
+# ============================================================
+# === JOBS ===
+# ============================================================
 
 jobs:
+
+  # ============================================================
+  # === JOB: PRE-RELEASE ===
+  # ============================================================
+
   pre-release:
+    name: pre-release checks
     runs-on: ubuntu-latest
     timeout-minutes: 30 # WHY: Prevent hanging jobs. If over, it is likely stuck.
 
     steps:
       # ============================================================
-      # A) ASSEMBLE: Checkout code and set up environment
+      # === STEPS: ASSEMBLE ===
       # ============================================================
 
-      - name: A1) Checkout repository with full history and tags
-        uses: actions/checkout@v7
+      - name: A1) Checkout repository codew with full history and tags
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false # WHY: Subsequent steps do not need Git credentials.
           fetch-depth: 0   # WHY: hatch-vcs needs full history to derive version from tags.
           fetch-tags: true
           ref: ${{ github.ref }}
 
       - name: A2) Install uv (with caching)
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
-          # WHY: Cache the uv tool itself for faster subsequent runs.
+          # WHY: Cache uv-managed artifacts for faster subsequent runs.
           cache-dependency-glob: "uv.lock"
-          # WHY: Invalidate cache only when locked dependencies change.
+          # WHY: Invalidate dependency cache when the committed lockfile changes.
 
       - name: A3) Install project Python
         run: uv python install
@@ -55,7 +81,9 @@ jobs:
           uv --version
           uv run python --version
 
-      # === BASELINE CHECKS (build while git is pristine) ===
+      # ============================================================
+      # === STEPS: BUILD WHILE GIT IS PRISTINE ===
+      # ============================================================
 
       - name: B1) Extract plain version from tag (no leading 'v')
         id: ver
@@ -82,9 +110,11 @@ jobs:
 
       - name: B4) Ensure built artifact version matches tag
         shell: bash
+        env:
+          # WHY: Pass workflow output as data rather than executable shell code.
+          TAG: ${{ steps.ver.outputs.plain }}
         run: |
           set -e
-          TAG="${{ steps.ver.outputs.plain }}"
           echo "Tag version: $TAG"
           ls dist
           if ! ls dist/*"$TAG"*.whl dist/*"$TAG"*.tar.gz >/dev/null 2>&1; then
@@ -94,13 +124,18 @@ jobs:
           echo "Artifact version matches tag."
 
       - name: B5) Sync all dependencies with frozen versions (in uv.lock)
-        run: uv sync --frozen
+        run: uv sync --frozen # Use committed lockfile without updating it.
+        # WHY: Install dependencies from the committed uv.lock without updating it.
 
       - name: B6) Validate built artifacts
         run: uvx twine check dist/*
 
-      - name: B7) Upload built distribution artifact
-        uses: actions/upload-artifact@v7
+      # ============================================================
+      # === STEPS: UPLOAD ARTIFACTS ===
+      # ============================================================
+
+      - name: U1) Upload built distribution artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
           path: dist/*

@@ -1,19 +1,52 @@
 # ============================================================
 # pyproject.toml
 # ============================================================
+# Updated 2026-12-11 to follow Python packaging best practices.
+# See: https://packaging.python.org/en/latest/guides/writing-pyproject-toml/
+# Validate:
+# uvx --with packaging validate-pyproject pyproject.toml
 
 # ============================================================
-# SECTION 1: PROJECT IDENTITY (name, version, dependencies)
+# === BUILD SYSTEM ===
 # ============================================================
+# REQ: A build system MUST be declared for package discovery and publishing.
+# REQ: All importable code MUST live under src/.
+# WHY src/ layout: Prevents accidental imports from the repo root and ensures
+# consistent behavior across IDEs, tests, CI, and PyPI.
+
+[build-system]
+requires = ["hatch-vcs", "hatchling"]
+build-backend = "hatchling.build"
+
+# ============================================================
+# === PROJECT ===
+# ============================================================
+# Standard [project] field order:
+# 1. Identity:     name, version (or dynamic), description, readme
+# 2. Attribution:  requires-python, license-files, authors
+# 3. Discovery:    keywords, classifiers
+# 4. Runtime:      dependencies, optional-dependencies
+# 5. Links:        urls.*
+# 6. Entry points: scripts.*
 
 [project]
+
+# === 1. PROJECT IDENTITY ===
+
 name = "pup-core"
-readme = "README.md"
-requires-python = ">=3.15"
 dynamic = ["version"] # WHY: Version is computed from git tags at build time.
 description = "Shared core library for opinionated professional Python project tools."
+readme = "README.md"
+
+# === 2. PROJECT ATTRIBUTION ===
+
+requires-python = ">=3.15"
+license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Denise Case" }]
+
+# === 3. PROJECT DISCOVERY ===
+
 classifiers = [
     "Development Status :: 4 - Beta",
     "Environment :: Console",
@@ -23,22 +56,53 @@ classifiers = [
     "Programming Language :: Python :: 3.15",
     "Topic :: Software Development",
     "Topic :: Software Development :: Build Tools",
+    "Topic :: Software Development :: Libraries :: Python Modules",
     "Topic :: Software Development :: Quality Assurance",
     "Topic :: Utilities",
     "Typing :: Typed",
 ]
 keywords = [
-    "repository-inspection",
-    "project-metadata",
-    "python-projects",
-    "developer-tooling",
-    "path-safety",
-    "python",
     "automation",
+    "developer-tooling",
+    "filesystem-traversal",
+    "git",
+    "git-history",
+    "github-actions",
+    "path-safety",
+    "project-metadata",
+    "python",
+    "python-projects",
+    "python-source",
+    "repository-discovery",
+    "repository-inspection",
+    "repository-management",
+    "repository-templates",
     "software-architecture",
+    "software-safety",
 ]
 
+# === 4. PROJECT RUNTIME ===
+# REQ: Keep runtime dependencies minimal and focused on essential functionality.
+
 dependencies = []
+
+# === 5. PROJECT URLS ===
+
+urls.Changelog = "https://github.com/pup-pack/pup-core/blob/main/CHANGELOG.md"
+urls.Documentation = "https://pup-pack.github.io/pup-core/"
+urls.Homepage = "https://github.com/pup-pack/pup-core"
+urls.Issues = "https://github.com/pup-pack/pup-core/issues"
+urls.Repository = "https://github.com/pup-pack/pup-core"
+
+# === 6. PROJECT SCRIPTS ===
+# Enables running the CLI with uvx
+
+# none
+
+
+# ============================================================
+# === DEPENDENCY GROUPS ===
+# ============================================================
 
 [dependency-groups]
 # WHY: Development dependencies support maintaining and validating the project
@@ -46,12 +110,9 @@ dependencies = []
 
 dev = [
     # REQ.DEV.DEPS: External packages used for linting, testing, type checking, etc.
-    "build",      # WHY: Build frontend for packaging validation when needed.
-    "pre-commit", # WHY: Pre-commit hooks for consistent formatting and linting.
     "pytest",     # WHY: Test framework for unit and integration tests.
     "pytest-cov", # WHY: Test coverage reporting for quality metrics and CI gating.
     "ruff",       # WHY: Fast linting and formatting for Python code.
-    "twine",      # WHY: Required for artifact validation: twine check dist/*.
     "ty",         # WHY: Type checking for static analysis and type safety.
 ]
 
@@ -61,91 +122,49 @@ docs = [
     "mkdocstrings[python]", # WHY: Auto-generate API docs from docstrings.
 ]
 
-[project.urls]
-Homepage = "https://github.com/pup-pack/pup-core"
-Repository = "https://github.com/pup-pack/pup-core"
-Documentation = "https://pup-pack.github.io/pup-core/"
-Issues = "https://github.com/pup-pack/pup-core/issues"
-Changelog = "https://github.com/pup-pack/pup-core/blob/main/CHANGELOG.md"
 
 # ============================================================
-# SECTION 2: TOOL CONFIGURATION
+# === TOOLS ===
 # ============================================================
 
-# === PYTEST (VERIFY LOGIC) ===
+# === TOOL: HATCH BUILD TOOL ===
 
-[tool.pytest.ini_options]
-# WHY: Consistent test discovery and coverage visibility.
-minversion = "9.0"
-testpaths = ["tests"]
-addopts = "--cov=src --cov-fail-under=50 --cov-report=term-missing"
-filterwarnings = [
-    "ignore:FigureCanvasAgg is non-interactive, and thus cannot be shown:UserWarning",
+# === TOOL: HATCH BUILD TOOL ===
+
+[tool.hatch]
+# WHY: Version is derived from git tags at build time.
+version.source = "vcs"
+
+# Used when no git tags are present. Keep in sync with CITATION.cff.
+version.fallback-version = "0.3.0"
+
+# WHY: Allow hatch-vcs to find the Git root from isolated build contexts.
+version.raw-options.search_parent_directories = true
+
+# WHY: Accept semantic-version tags with or without a leading v.
+version.tag-pattern = "^(?:v)?(?P<version>\\d+\\.\\d+\\.\\d+)$"
+
+# WHY: Writes computed version into src/*/_version.py at build time.
+build.hooks.vcs.version-file = "src/pup_core/_version.py"
+
+build.targets.wheel.packages = ["src/pup_core"]
+
+build.targets.sdist.include = [
+    "src/pup_core",
+    "CHANGELOG.md",
+    "CITATION.cff",
+    "LICENSE",
+    "pyproject.toml",
+    "README.md",
 ]
 
-# === RUFF (PYTHON FORMATTING AND LINTING) ===
-
-[tool.ruff.lint] # WHY: Evolve with Ruff's defaults; production might pin an explicit set.
-extend-select = [
-    # --- turn on for additional linting rules ---
-    # "D",  # WHY: Require docstrings; VS Code helps generate them.
-]
-
-[tool.ruff.lint.isort] # WHY: Sort plain-import and from-import lines together within each section.
-force-sort-within-sections = true
-
-[tool.ruff.lint.per-file-ignores] # WHY: Some file types need lint exceptions.
-"src/**/__init__.py" = ["F401"] # Allow re-export patterns.
-"src/**/_version.py" = ["ALL"]  # Auto-generated file; do not lint.
-"tests/**/*.py" = ["D", "B018"] # Tests need no docstrings; B018 is default-on.
-"notebooks/**/*.py" = ["D", "PLR1711", "RUF059"]   # marimo cells: bare returns + cell-scoped unused vars are the format, not defects
-
-[tool.ruff.lint.pydocstyle] # WHY: Use Google docstring style when D is enabled.
-convention = "google"
-
-# === UV (PYTHON ENVIRONMENT AND DEPENDENCY MANAGEMENT) ===
+# === TOOL: UV (PYTHON ENVIRONMENT AND DEPENDENCY MANAGEMENT) ===
 
 [tool.uv]
 # WHY: Install all dependency groups defined by this repository by default.
-# OBS: This keeps the canonical `uv sync` command identical across project types
-#      and ensures all repository features work after setup.
+# This keeps the canonical setup command identical across project types while
+# allowing each repository to declare only the tooling it actually needs.
 default-groups = "all"
 
-# ============================================================
-# SECTION 3: BUILD SYSTEM
-# ============================================================
-#
-# REQ.PROJECT: A build system MUST be declared for package discovery and publishing.
-# REQ.STRUCTURE: All importable code MUST live under src/.
-# WHY src/ layout: Prevents accidental imports from the repo root and ensures
-# consistent behavior across IDEs, tests, CI, and PyPI.
-
-[build-system]
-build-backend = "hatchling.build"
-requires = ["hatchling", "hatch-vcs"]
-
-[tool.hatch.build.hooks.vcs]
-# WHY: Writes computed version into src/*/_version.py at build time.
-version-file = "src/pup_core/_version.py"
-
-[tool.hatch.build.targets.sdist]
-include = [
-    "src/pup_core",
-    "README.md",
-    "LICENSE",
-    "CHANGELOG.md",
-    "CITATION.cff",
-    "pyproject.toml",
-]
-
-[tool.hatch.build.targets.wheel]
-packages = ["src/pup_core"]
-
-[tool.hatch.version]
-# Used when no git tags are present. Keep in sync with CITATION.cff.
-fallback-version = "0.2.0"
-# WHY: Version is derived from git tags at build time.
-source = "vcs"
-# WHY: Allow hatch-vcs to find the Git root from isolated build contexts.
-search_parent_directories = true
-tag-pattern = "^(?:v)?(?P<version>\\d+\\.\\d+\\.\\d+)$"
+# WHY: Allow time for newly published dependency releases to be evaluated.
+exclude-newer = "7 days"

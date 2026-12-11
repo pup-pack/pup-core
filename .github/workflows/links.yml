@@ -1,13 +1,22 @@
 # ============================================================
 # .github/workflows/links.yml (ALL-REPOS)
 # ============================================================
-# Updated: 2026-08-26
+# Updated: 2026-12-11
 
 # WHY: Automated link checking.
 # OBS: Behavior is configured in .github/lychee.toml in this repository.
-# OBS: Runs monthly on schedule; manual trigger also available.
+# OBS: Runs on pull requests, monthly on schedule, when called by another
+#      workflow, or when started manually.
+
+# ============================================================
+# === ACTIONS TAB NAME FOR THIS WORKFLOW ===
+# ============================================================
 
 name: Check Links
+
+# ============================================================
+# === TRIGGER ON ===
+# ============================================================
 
 on:
   pull_request: # WHY: Validates PR links before merge.
@@ -16,32 +25,53 @@ on:
   workflow_call: # WHY: Allow this workflow to be called by other workflows if needed.
   workflow_dispatch: # WHY: Manual trigger - always available.
 
+# ============================================================
+# === PERMISSIONS/CONCURRENCY/ENVIRONMENT ===
+# ============================================================
+
+permissions:
+  # WHY: Establish least-privilege defaults.
+  # Jobs explicitly request additional permissions as needed.
+  contents: read
+
 concurrency:
-  # WHY: Prevent multiple simultaneous link checks on same ref
+  # WHY: Prevent multiple simultaneous link checks on the same ref.
   group: links-${{ github.ref || github.run_id }}
   cancel-in-progress: true
 
-permissions:
-  contents: read # WHY: Needed to checkout code.
+# ============================================================
+# === JOBS ===
+# ============================================================
 
 jobs:
+
+  # ============================================================
+  # === JOB: LYCHEE LINK CHECKS ===
+  # ============================================================
+
   lychee:
-    name: Link checks
+    name: lychee link checks
     runs-on: ubuntu-latest # WHY: Stable runner for lychee-action + bash steps.
     timeout-minutes: 10 # WHY: Prevent hanging jobs.
 
     steps:
 
-      # === ASSEMBLE ===
+      # ============================================================
+      # === STEPS: ASSEMBLE ===
+      # ============================================================
 
       - name: A1) Checkout repository code
-        uses: actions/checkout@v7
-        # WHY: Required so Lychee can inspect repository files.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # WHY: Subsequent steps do not need Git credentials.
+        # WHY: Required so all subsequent steps can access repo files.
 
-      # === BASIC CHECKS ===
+      # ============================================================
+      # === STEPS: LINK CHECKS ===
+      # ============================================================
 
       - name: B1) Run Lychee link checker
-        uses: lycheeverse/lychee-action@v2.9.0
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           args: >
             --config .github/lychee.toml

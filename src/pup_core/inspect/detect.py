@@ -1,5 +1,6 @@
 """Repository detection."""
 
+import os
 from pathlib import Path
 
 from pup_core.base.errors import RepositoryDetectionError
@@ -77,18 +78,24 @@ def snapshot_repository_files(root: Path) -> set[str]:
         "site",
     }
 
-    for path in root.rglob("*"):
-        relative = path.relative_to(root)
-
-        if any(part in ignored_dirs for part in relative.parts):
-            continue
-
-        rel = relative.as_posix()
-
-        if path.is_dir():
+    # Prune before descent rather than filtering after rglob has explored
+    # virtual environments and caches. Keep the existing marker conventions.
+    for directory, directories, filenames in os.walk(root, followlinks=False):
+        current = Path(directory)
+        directories[:] = [name for name in directories if name not in ignored_dirs]
+        for name in (*directories, *filenames):
+            if name in ignored_dirs:
+                continue
+            path = current / name
+            rel = path.relative_to(root).as_posix()
             result.add(rel)
-            result.add(f"{rel}/")
-        else:
-            result.add(rel)
+            if path.is_dir():
+                result.add(f"{rel}/")
+        # os.walk does not prune Windows junctions by itself.
+        directories[:] = [
+            name
+            for name in directories
+            if not (current / name).is_symlink() and not (current / name).is_junction()
+        ]
 
     return result

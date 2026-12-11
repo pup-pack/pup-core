@@ -29,11 +29,16 @@ class PyprojectError(PupCoreError):
 
 
 class UnsafePathError(PupCoreError):
-    """Raised when a path would escape the target repository."""
+    """Raised when a path escapes or fails stricter boundary validation."""
 
-    def __init__(self, path: Path) -> None:
+    def __init__(self, path: Path, *, reason: str | None = None) -> None:
         """Initialize the error."""
-        super().__init__(f"Unsafe path escapes repository root: {path}")
+        message = (
+            f"Unsafe path escapes repository root: {path}"
+            if reason is None
+            else f"Unsafe repository path {path}: {reason}"
+        )
+        super().__init__(message)
 
 
 class SectionError(PupCoreError):

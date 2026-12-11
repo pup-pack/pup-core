@@ -11,8 +11,8 @@ type: software
 
 title: "pup-core"
 # Set version and date-released to match latest git tag or release.
-version: "0.2.0"
-date-released: "2026-08-26"
+version: "0.3.0"
+date-released: "2026-12-11"
 
 authors:
   - family-names: Case
@@ -27,21 +27,28 @@ license: MIT
 
 abstract: >
   Shared core library for professional Python project tools,
-  providing repository inspection, template discovery and rendering,
-  Git history, Python source inspection, GitHub Actions inspection,
-  project metadata, path safety, comparison, and reusable
-  repository-management primitives.
+  providing repository discovery and inspection, Git history
+  and tracked-file inspection, template discovery and rendering,
+  Python source inspection, GitHub Actions inspection,
+  project metadata, filesystem traversal, logical size measurement,
+  path safety, comparison, and reusable repository-management
+  primitives.
 
 keywords:
-  - repository-inspection
-  - repository-templates
-  - project-metadata
-  - python-source
-  - github-actions
-  - git-history
-  - developer-tooling
-  - path-safety
-  - python
   - automation
+  - developer-tooling
+  - filesystem-traversal
+  - git
+  - git-history
+  - github-actions
+  - path-safety
+  - project-metadata
+  - python
+  - python-projects
+  - python-source
+  - repository-discovery
+  - repository-inspection
+  - repository-management
+  - repository-templates
   - software-architecture
-  - professional-python
+  - software-safety

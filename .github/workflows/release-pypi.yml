@@ -1,7 +1,7 @@
 # ============================================================
 # .github/workflows/release-pypi.yml (ALL-PY-SRC-PYPI-REPOS)
 # ============================================================
-# Updated: 2026-08-13
+# Updated: 2026-12-11
 #
 # WHY: Publish a tagged Python package release to PyPI.
 # REQ: Trigger ONLY on version tags like v1.2.3.
@@ -11,38 +11,60 @@
 # OBS: Two jobs, deliberately separated:
 #      1) pre-release - validates and builds the dist once.
 #      2) publish     - downloads that exact dist, creates the GitHub Release,
-#                       and publishes to PyPI. No rebuild, no re-check.
+#                       checks the artifact version, and publishes to PyPI.
+#                       The publish job does not rebuild the distribution.
+
+# ============================================================
+# === ACTIONS TAB NAME FOR THIS WORKFLOW ===
+# ============================================================
 
 name: Release (PyPI)
+
+# ============================================================
+# === TRIGGER ON ===
+# ============================================================
 
 on:
   push:
     tags:
       - "v*.*.*"
 
-permissions:
-  contents: read # WHY: Workflow default is read-only; jobs elevate as needed.
+# ============================================================
+# === PERMISSIONS/CONCURRENCY/ENVIRONMENT ===
+# ============================================================
 
-env:
-  PYTHONUNBUFFERED: "1"       # WHY: Real-time logging.
-  PYTHONIOENCODING: "utf-8"   # WHY: Ensure UTF-8 encoding for international characters.
+permissions:
+  # WHY: Establish least-privilege defaults.
+  # Jobs explicitly request additional permissions as needed.
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
   # WHY: Serialize releases per tag and never cancel a release in progress.
 
+env:
+  PYTHONUNBUFFERED: "1"       # WHY: Real-time logging.
+  PYTHONIOENCODING: "utf-8"   # WHY: Ensure UTF-8 encoding for international characters.
+
+# ============================================================
+# === JOBS ===
+# ============================================================
+
 jobs:
 
-  # ------------------------------------------------------------
-  # 1) Validate and build once. Produces the `dist` artifact.
-  # ------------------------------------------------------------
-  pre-release:
-    uses: ./.github/workflows/pre-release.yml
+  # ============================================================
+  # === JOB: PRE-RELEASE (BUILDS DIST) ===
+  # ============================================================
 
-  # ------------------------------------------------------------
-  # 2) Publish the exact artifact that pre-release built and checked.
-  # ------------------------------------------------------------
+  pre-release:
+    name: pre-release
+    uses: $/.github/workflows/pre-release.yml
+
+  # ============================================================
+  # === JOB: PUBLISH (UPLOAD TO PYPI) ===
+  # ============================================================
+
   publish:
     needs: pre-release    # WHY: Never publish if pre-release checks fail.
     runs-on: ubuntu-latest
@@ -53,14 +75,22 @@ jobs:
       id-token: write     # WHY: PyPI Trusted Publishing (OIDC).
 
     steps:
-      - name: A1) Checkout repository
-        uses: actions/checkout@v7
-        # WHY: Provides git/repo context for the release step.
-        # OBS: No deep history needed here; the artifact is downloaded, not rebuilt.
+
+      # ============================================================
+      # === STEPS: ASSEMBLE ===
+      # ============================================================
+
+      - name: A1) Checkout repository code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # WHY: Subsequent steps do not need Git credentials.
+          # WHY: Required so all subsequent steps can access repo files.
+          fetch-depth: 0
+          fetch-tags: true
 
       - name: A2) Download the built distribution
-        uses: actions/download-artifact@v8
-        # OBS: Major must match the upload-artifact major in pre-release.yml.
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        # OBS: Downloads the dist artifact uploaded by pre-release.yml.
         with:
           name: dist
           path: dist
@@ -72,9 +102,11 @@ jobs:
 
       - name: A4) Verify downloaded artifact version matches tag
         shell: bash
+        env:
+          # WHY: Pass workflow output as data rather than executable shell code.
+          TAG: ${{ steps.ver.outputs.plain }}
         run: |
           set -e
-          TAG="${{ steps.ver.outputs.plain }}"
           echo "Tag version: $TAG"
           ls dist
           if ! ls dist/*"$TAG"*.whl dist/*"$TAG"*.tar.gz >/dev/null 2>&1; then
@@ -83,14 +115,20 @@ jobs:
           fi
           echo "Artifact version matches tag."
 
-      # === RELEASE AND PUBLISH ===
+      # ============================================================
+      # === STEPS: RELEASE AND PUBLISH ===
+      # ============================================================
 
       - name: B1) Create GitHub Release and upload artifacts
-        uses: softprops/action-gh-release@v3
+        id: github-release
+        continue-on-error: true
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: ${{ github.ref_name }}
           name: ${{ github.ref_name }}
           generate_release_notes: true
+          fail_on_unmatched_files: true
+          overwrite_files: true
           files: |
             dist/*.whl
             dist/*.tar.gz
@@ -98,6 +136,70 @@ jobs:
           prerelease: false
           make_latest: true
 
-      - name: B2) Publish to PyPI with Trusted Publishing
-        uses: pypa/gh-action-pypi-publish@release/v1
+      # WHY: GitHub Release API requests can fail transiently.
+      - name: B2) Wait before retrying GitHub Release
+        if: steps.github-release.outcome == 'failure'
+        shell: bash
+        run: sleep 30
+
+      - name: B3) Retry GitHub Release and upload artifacts
+        id: github-release-retry
+        if: steps.github-release.outcome == 'failure'
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          overwrite_files: true
+          files: |
+            dist/*.whl
+            dist/*.tar.gz
+          draft: false
+          prerelease: false
+          make_latest: true
+
+      - name: B4) Publish to PyPI with Trusted Publishing
+        id: pypi-publish
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         # OBS: Uploads dist/* by default; the downloaded artifact lands in dist/.
+
+      # ============================================================
+      # === STEPS: FAILURE GUIDANCE ===
+      # ============================================================
+
+      # WHY: Provide actionable recovery guidance without requiring
+      # maintainers to interpret lengthy third-party action logs.
+
+      - name: C1) Report GitHub Release failure
+        if: failure() && steps.github-release-retry.outcome == 'failure'
+        shell: bash
+        run: |
+          echo "::error title=GitHub Release failed::Release creation failed after retry. PyPI publication was not attempted."
+          {
+            echo "## GitHub Release failed"
+            echo ""
+            echo "- Check [GitHub Status](https://www.githubstatus.com/)."
+            echo "- Review the failed release step."
+            echo "- Check for an existing or partially created release."
+            echo "- Resolve the issue and re-run failed jobs."
+            echo "- Do not delete or recreate the tag solely to retry."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: C2) Report PyPI publication failure
+        if: failure() && steps.pypi-publish.outcome == 'failure'
+        shell: bash
+        run: |
+          echo "::error title=PyPI publication failed::Check publishing permissions, package availability, and external service status."
+          {
+            echo "## PyPI publication failed"
+            echo ""
+            echo "- Check [PyPI Status](https://status.python.org/)."
+            echo "- Check [Sigstore Status](https://status.sigstore.dev/)."
+            echo "- Check [GitHub Status](https://www.githubstatus.com/)."
+            echo "- Review the failed publishing step."
+            echo "- Verify which distribution files already exist on PyPI."
+            echo "- Verify Trusted Publishing configuration if authentication failed."
+            echo "- Resolve the issue before re-running failed jobs."
+            echo "- Do not delete or recreate the tag solely to retry."
+          } >> "$GITHUB_STEP_SUMMARY"

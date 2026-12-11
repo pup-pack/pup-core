@@ -1,7 +1,7 @@
 # ============================================================
 # .github/workflows/ci-python-zensical.yml (ALL-PY-SRC-REPOS)
 # ============================================================
-# Updated: 2026-08-26
+# Updated: 2026-12-11
 #
 # WHY: Continuous Integration (CI) ensures repository hygiene,
 #      Python correctness, testing, and documentation builds.
@@ -9,8 +9,15 @@
 # OBS: CI validates only; it never persists file changes or deploys docs.
 # OBS: yamllint config lives at .github/.yamllint.yml (not repo root).
 
-# Name shown in the repo Actions tab.
+# ============================================================
+# === ACTIONS TAB NAME FOR THIS WORKFLOW ===
+# ============================================================
+
 name: CI (Python + Zensical)
+
+# ============================================================
+# === TRIGGER ON ===
+# ============================================================
 
 on:
   push:
@@ -19,8 +26,12 @@ on:
     branches: [main]  # WHY: Validate pull requests before merge.
   workflow_dispatch:  # WHY: Allow manual trigger from Actions tab.
 
-permissions:          # WHY: Least privilege; this job only needs repository read access.
-  contents: read      # WHY: CI validates repository contents and never pushes changes.
+# ============================================================
+# === PERMISSIONS/CONCURRENCY/ENVIRONMENT ===
+# ============================================================
+
+permissions:      # WHY: Least privilege; this job only needs repository read access.
+  contents: read  # WHY: CI validates repository contents and never pushes changes.
 
 concurrency:
   group: ci-python-zensical-${{ github.workflow }}-${{ github.ref }}
@@ -33,23 +44,35 @@ env:
   PYTHONIOENCODING: "utf-8" # WHY: Consistent encoding across platforms.
   UV_FROZEN: "1"            # WHY: CI MUST use the committed lockfile without updating it.
 
+# ============================================================
+# === JOBS ===
+# ============================================================
+
 jobs:
+
+  # ============================================================
+  # === JOB: CI (CONTINUOUS INTEGRATION) ===
+  # ============================================================
+
   ci:
-    name: Repo checks and Zensical build
+    name: ci (continuous integration)
     runs-on: ubuntu-latest  # WHY: Linux matches most production deployments.
     timeout-minutes: 30     # WHY: Fail fast if a step hangs unexpectedly.
 
     steps:
+
       # ============================================================
-      # A) ASSEMBLE: Checkout code and set up environment
+      # === STEPS: ASSEMBLE ===
       # ============================================================
 
       - name: A1) Checkout repository code
-        uses: actions/checkout@v7
-        # WHY: Required so all subsequent steps can access repo files.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # WHY: Subsequent steps do not need Git credentials.
+          # WHY: Required so all subsequent steps can access repo files.
 
       - name: A2) Install uv (with caching)
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
           # WHY: Cache uv-managed artifacts for faster subsequent runs.
@@ -62,9 +85,8 @@ jobs:
         # OBS: uv manages the interpreter locally in the CI environment.
 
       - name: A4) Install dependencies from committed lockfile
-        run: uv sync --frozen
+        run: uv sync --frozen # Use committed lockfile without updating it.
         # WHY: Install all configured dependency groups from uv.lock.
-        # REQ: CI MUST fail rather than update a stale or incompatible lockfile.
 
       - name: A5) Show tool versions
         run: |
@@ -77,18 +99,20 @@ jobs:
           fi
         # WHY: Version output makes CI logs easier to debug when tools change.
 
-      - name: A6) Run pre-commit on all files
-        run: uv run pre-commit run --all-files
+      - name: A6) Run repository hooks on all files (prek)
+        run: uvx prek run --all-files
         # WHY: Run the same repository hygiene checks used locally.
+        # OBS: uvx runs prek independently of the project environment.
+        # OBS: prek reads the repository's prek.toml configuration.
         # OBS: A clean commit should already pass without file changes.
         # OBS: Autofixing hooks may modify the ephemeral CI checkout.
-        #      If they do, pre-commit fails because the committed files
+        #      If they do, the hook runner fails because the committed files
         #      were not already in their required final state.
-        # FIX: Run this command locally, review any autofixes, fix remaining
-        #      issues by hand, then git add, commit, and push again.
+        # FIX: Run uvx prek run --all-files locally, review any autofixes,
+        #      fix remaining issues by hand, then git add, commit, and push.
 
       # ============================================================
-      # B) BASELINE CHECKS: Tools not covered by pre-commit
+      # === STEPS: BASELINE CHECKS (NOT COVERED BY HOOKS) ===
       # ============================================================
 
       - name: B1) Validate pyproject.toml schema
@@ -104,7 +128,7 @@ jobs:
         # OBS: continue-on-error keeps type checking non-blocking in this workflow.
 
       # ============================================================
-      # C) COVERAGE & TESTING: Python tests
+      # === STEPS: COVERAGE & TESTING ===
       # ============================================================
 
       - name: C1) Run pytest
@@ -114,7 +138,7 @@ jobs:
         # OBS: Not included in pre-commit because tests can be slower.
 
       # ============================================================
-      # D) DOCS: Build documentation without deployment
+      # === STEPS: DOCS BUILD, NO DEPLOYMENT ===
       # ============================================================
 
       - name: D1) Build documentation with Zensical

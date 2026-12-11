@@ -21,10 +21,11 @@ def test_inspect_git_collects_repository_facts(
                 "--get",
                 "remote.origin.url",
             ): "https://github.com/pup-pack/example.git",
-            ("ls-files",): "README.md\nsrc/example/__init__.py",
-            ("ls-files", "--others", "--exclude-standard"): "notes.txt",
+            ("ls-files", "-z"): "README.md\0src/example/__init__.py\0",
+            ("ls-files", "-z", "--others", "--exclude-standard"): "notes.txt",
             (
                 "ls-files",
+                "-z",
                 "--others",
                 "--ignored",
                 "--exclude-standard",

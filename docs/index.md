@@ -4,11 +4,9 @@
 
 `pup-core` provides shared repository inspection, typing, path-safety,
 normalization, and planning primitives for the
-Professional Python Project Updater
-(`pup`) tool family.
+Professional Python Project Updater (`pup`) tool family.
 
-It is the common foundation used by the user-facing tools and
-centralizes behavior across those tools.
+It is the common foundation used by the user-facing tools and centralizes behavior across those tools.
 
 ## Purpose
 
@@ -43,4 +41,5 @@ understanding repository characteristics such as:
 
 ## See Also
 
+- [Repository and Filesystem Safety](./safety.md)
 - [API](./api.md)

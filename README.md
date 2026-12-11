@@ -1,4 +1,4 @@
-# pup-core: Professional Python Project Tools: Core Library
+# pup-core: Core Library for Professional Python Project Tools
 
 [![PyPI](https://img.shields.io/pypi/v/pup-core?logo=pypi&label=pypi)](https://pypi.org/project/pup-core/)
 [![Docs Site](https://img.shields.io/badge/docs-site-blue?logo=github)](https://pup-pack.github.io/pup-core/)
@@ -21,91 +21,82 @@ src="https://raw.githubusercontent.com/pup-pack/pup-core/main/docs/images/pup.pn
 alt="pup logo"
 width="110">
 
-> Shared core library for professional Python project tools.
+> Reusable repository inspection, filesystem safety, and project management primitives.
 
 ## Purpose
 
-This library centralizes functionality across tools, including:
+`pup-core` provides shared, typed, cross-platform primitives for building
+professional repository management and Python project tools.
 
-- repository root and project detection
-- `pyproject.toml` inspection
-- Python package and source-layout detection
-- Python source-file and module-docstring inspection
-- notebook detection
-- Python version normalization
-- project and package name normalization
-- safe repository-relative path handling
-- Git metadata and file-history inspection
-- GitHub Actions workflow and action-version inspection
-- canonical template discovery, layering, fetching, and rendering
-- reusable file and content comparison
-- managed file-section detection and manipulation
-- shared immutable types and errors
+It centralizes reusable mechanisms so applications can implement their own
+policies without duplicating repository inspection, filesystem operations,
+template management, and project analysis.
 
-`pup-core` contains shared repository inspection, template, comparison,
-metadata, Git-history, Python-source, and GitHub Actions mechanisms.
+## Features
 
-## Template Source
+- **Repository discovery:** root detection, recursive discovery, and project classification.
+- **Git inspection:** repository metadata, file history, and tracked content.
+- **Filesystem safety:** path validation, tree boundaries, traversal, and logical size measurement.
+- **Project metadata:** pyproject.toml inspection and project, package, and version normalization.
+- **Python inspection:** package layouts, source files, module docstrings, and notebooks.
+- **GitHub Actions inspection:** workflows and action versions.
+- **Template management:** canonical template discovery, layering, fetching, and rendering.
+- **Content management:** file comparison and managed file sections.
+- **Shared contracts:** reusable immutable types and errors.
 
-- [templates](https://github.com/pup-pack/templates)
+## Installation
 
-## Developer Command Reference
-
-<details>
-<summary>Show command reference</summary>
-
-### In a machine terminal
-
-Open a machine terminal where you want the project:
+Add `pup-core` to a Python project:
 
 ```shell
-git clone https://github.com/pup-pack/pup-core
-
-cd pup-core
-code .
+uv add pup-core
 ```
 
-### In a VS Code terminal
+## Safety-Sensitive Inspection
 
-```shell
-uv self update
-uv python pin 3.15
-uv python install
-uv lock --upgrade
-uv sync
+Explicit strict APIs support repository maintenance
+without imposing cleanup policy on general-purpose consumers:
 
-uv run pre-commit install
-uv run pre-commit autoupdate
+- Verify Git roots and discover repositories without following linked directories.
+- Inspect index and HEAD paths reliably, including staged deletions and submodules.
+- Validate repository-relative paths and recursive tree boundaries.
+- Measure logical file sizes with explicit incomplete-result reporting.
 
-git add -A
-uv run pre-commit run --all-files
-# repeat if changes were made
-uv run pre-commit run --all-files
+Use
+`inspect.git_strict.inspect_tracked_paths`,
+`inspect.discover.discover_repositories`,
+`paths.safe.strict_repo_path`,
+`paths.safe.validate_tree_boundaries`, and
+`paths.traverse.measure_logical_size`.
 
-# types, tests, docs
-uv run ty check
-uv run python -m pytest
-uv run python -m zensical build
+These are read-only facts and checks, not authorization to delete.
+Refresh them before mutation; filesystem races remain possible.
+Logical bytes do not represent physical storage reclaimed.
 
-# save progress
-git add -A
-git commit -m "update"
-git push -u origin main
-```
-
-</details>
-
-## Documentation
-
-- [Documentation](https://pup-pack.github.io/pup-core/)
+See the
+[safety API contracts](https://pup-pack.github.io/pup-core/safety/)
+for failure semantics, examples, compatibility, and limitations.
 
 ## Annotations
 
 [.annotations/annotations.md](https://github.com/pup-pack/pup-core/blob/main/.annotations/annotations.md)
 
+## Changelog
+
+[CHANGELOG.md](https://github.com/pup-pack/pup-core/blob/main/CHANGELOG.md)
+
 ## Citation
 
 [CITATION.cff](https://github.com/pup-pack/pup-core/blob/main/CITATION.cff)
+
+## Contributing
+
+See [CONTRIBUTING.md](https://github.com/pup-pack/pup-core/blob/main/CONTRIBUTING.md)
+for development setup, validation, and contribution instructions.
+
+## Documentation
+
+- [Documentation](https://pup-pack.github.io/pup-core/)
 
 ## License
 

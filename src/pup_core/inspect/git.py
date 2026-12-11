@@ -1,5 +1,6 @@
 """Git repository inspection."""
 
+import os
 from pathlib import Path
 import re
 import shutil
@@ -22,14 +23,15 @@ def inspect_git(root: Path) -> GitInfo:
     origin_url = _run_git(root, "config", "--get", "remote.origin.url")
     github_owner, github_repo = _parse_github_remote(origin_url)
 
-    tracked_files = _lines(_run_git(root, "ls-files"))
-    untracked_files = _lines(
-        _run_git(root, "ls-files", "--others", "--exclude-standard")
+    tracked_files = _filenames(_run_git(root, "ls-files", "-z"))
+    untracked_files = _filenames(
+        _run_git(root, "ls-files", "-z", "--others", "--exclude-standard")
     )
-    ignored_files = _lines(
+    ignored_files = _filenames(
         _run_git(
             root,
             "ls-files",
+            "-z",
             "--others",
             "--ignored",
             "--exclude-standard",
@@ -58,19 +60,22 @@ def _run_git(root: Path, *args: str) -> str:
     if git_executable is None:
         return ""
 
-    result = subprocess.run(
-        [git_executable, *args],
-        cwd=root,
-        capture_output=True,
-        check=False,
-        text=True,
-        encoding="utf-8",
-    )
+    try:
+        result = subprocess.run(
+            [git_executable, *args],
+            cwd=root,
+            capture_output=True,
+            check=False,
+        )
+    except OSError:
+        return ""
 
     if result.returncode != 0:
         return ""
 
-    return result.stdout.strip()
+    # Binary output avoids universal-newline conversion inside filenames.
+    output = os.fsdecode(result.stdout)
+    return output if "-z" in args else output.strip()
 
 
 def _parse_github_remote(url: str) -> tuple[str, str]:
@@ -83,8 +88,6 @@ def _parse_github_remote(url: str) -> tuple[str, str]:
     return match.group("owner"), match.group("repo")
 
 
-def _lines(value: str) -> set[str]:
-    """Return non-empty normalized output lines."""
-    return {
-        line.strip().replace("\\", "/") for line in value.splitlines() if line.strip()
-    }
+def _filenames(value: str) -> set[str]:
+    """Preserve filename characters from NUL-delimited Git enumeration."""
+    return {name for name in value.split("\0") if name}

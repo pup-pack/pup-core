@@ -1,6 +1,6 @@
 """Fetch canonical template snapshots without modifying target repositories."""
 
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 import io
 import json
@@ -27,7 +27,7 @@ _SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 def fetch_template_snapshot(
     *,
     source: TemplateSource,
-) -> Iterator[TemplateSnapshot]:
+) -> Generator[TemplateSnapshot]:
     """Resolve a template source to one local immutable snapshot."""
     if source.local_path is not None:
         yield TemplateSnapshot(
