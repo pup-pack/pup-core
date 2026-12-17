@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from pup_core.inspect.pyproject import load_pyproject
 from pup_core.templates.types import TemplateFile, TemplateSnapshot
 
 __all__ = [
@@ -30,7 +31,6 @@ def infer_layers(
 
     has_py = "pyproject.toml" in files
     has_src = (repo_root / "src").is_dir()
-    has_pypi = has_py and _is_pypi_project(repo_root)
 
     layers = ["ALL"]
 
@@ -40,7 +40,7 @@ def infer_layers(
     if has_py and has_src:
         layers.append("ALL-PY-SRC")
 
-    if has_py and has_src and has_pypi:
+    if has_py and has_src and _is_pypi_project(repo_root):
         layers.append("ALL-PY-SRC-PYPI")
 
     return layers
@@ -93,13 +93,16 @@ def _is_pypi_project(repo_root: Path) -> bool:
     if not pyproject_path.is_file():
         return False
 
-    text = pyproject_path.read_text(encoding="utf-8")
-
-    return (
-        "[build-system]" in text
-        and "[tool.hatch.version]" in text
-        and "[project.urls]" in text
-    )
+    # Match the existing three tables regardless of how TOML spells them.
+    match load_pyproject(repo_root):
+        case {
+            "build-system": dict(),
+            "tool": {"hatch": {"version": dict()}},
+            "project": {"urls": dict()},
+        }:
+            return True
+        case _:
+            return False
 
 
 def _ignore_template_internal_file(path: str) -> bool:

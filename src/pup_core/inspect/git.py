@@ -8,7 +8,7 @@ import subprocess
 
 from pup_core.base.types import GitInfo
 
-__all__ = ["inspect_git"]
+__all__ = ["inspect_git", "inspect_github_origin"]
 
 
 _GITHUB_REMOTE_RE = re.compile(
@@ -18,11 +18,20 @@ _GITHUB_REMOTE_RE = re.compile(
 )
 
 
+def _origin_url(root: Path) -> str:
+    """Read the configured origin without scanning the working tree."""
+    return _run_git(root, "config", "--get", "remote.origin.url")
+
+
+def inspect_github_origin(root: Path) -> tuple[str, str]:
+    """Return GitHub owner and repository, or two empty strings if unknown."""
+    return _parse_github_remote(_origin_url(root))
+
+
 def inspect_git(root: Path) -> GitInfo:
     """Inspect Git facts without modifying the repository."""
-    origin_url = _run_git(root, "config", "--get", "remote.origin.url")
+    origin_url = _origin_url(root)
     github_owner, github_repo = _parse_github_remote(origin_url)
-
     tracked_files = _filenames(_run_git(root, "ls-files", "-z"))
     untracked_files = _filenames(
         _run_git(root, "ls-files", "-z", "--others", "--exclude-standard")

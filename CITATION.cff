@@ -11,8 +11,8 @@ type: software
 
 title: "pup-core"
 # Set version and date-released to match latest git tag or release.
-version: "0.3.0"
-date-released: "2026-12-11"
+version: "0.4.0"
+date-released: "2026-12-16"
 
 authors:
   - family-names: Case

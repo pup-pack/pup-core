@@ -11,9 +11,28 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
+---
+
+## [0.4.0] - 2026-12-16
+
 ### Changed
 
 - Updated using pup-up.
+- Reduced Git queries during routine repository detection
+  from five to one while preserving full Git inspection.
+
+### Fixed
+
+- Detect equivalent TOML tables regardless of formatting,
+  dotted keys, inline tables, or section ordering.
+- Prevent comments and string values from incorrectly
+  triggering PyPI template selection.
+
+### Added
+
+- Regression tests for repository detection, TOML representation
+  independence, and local working-directory changes before
+  and after Git staging.
 
 ---
 
@@ -248,7 +267,8 @@ git push origin :refs/tags/vX.Z.Y
 
 ## Links
 
-[Unreleased]: https://github.com/pup-pack/pup-core/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/pup-pack/pup-core/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/pup-pack/pup-core/releases/tag/v0.4.0
 [0.3.0]: https://github.com/pup-pack/pup-core/releases/tag/v0.3.0
 [0.2.0]: https://github.com/pup-pack/pup-core/releases/tag/v0.2.0
 [0.1.3]: https://github.com/pup-pack/pup-core/releases/tag/v0.1.3

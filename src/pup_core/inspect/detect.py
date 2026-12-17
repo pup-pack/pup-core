@@ -5,7 +5,7 @@ from pathlib import Path
 
 from pup_core.base.errors import RepositoryDetectionError
 from pup_core.base.types import RepositoryContext
-from pup_core.inspect.git import inspect_git
+from pup_core.inspect.git import inspect_github_origin
 from pup_core.inspect.packages import detect_primary_package
 
 __all__ = [
@@ -19,10 +19,8 @@ def detect_repository(root: Path | None = None) -> RepositoryContext:
     """Detect objective facts about a repository."""
     repo_root = resolve_repository_root(root)
     files = snapshot_repository_files(repo_root)
-    git_info = inspect_git(repo_root)
-
-    github_handle = git_info.github_owner
-    repo_name = git_info.github_repo or repo_root.name
+    github_handle, github_repo = inspect_github_origin(repo_root)
+    repo_name = github_repo or repo_root.name
 
     if github_handle:
         repo_url = f"https://github.com/{github_handle}/{repo_name}"
