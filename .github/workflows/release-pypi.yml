@@ -122,7 +122,7 @@ jobs:
       - name: B1) Create GitHub Release and upload artifacts
         id: github-release
         continue-on-error: true
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           tag_name: ${{ github.ref_name }}
           name: ${{ github.ref_name }}
@@ -145,7 +145,7 @@ jobs:
       - name: B3) Retry GitHub Release and upload artifacts
         id: github-release-retry
         if: steps.github-release.outcome == 'failure'
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           tag_name: ${{ github.ref_name }}
           name: ${{ github.ref_name }}

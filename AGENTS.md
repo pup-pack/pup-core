@@ -26,3 +26,21 @@ Follow the repository Ruff configuration.
 Do not replace the configured lint policy with generic Ruff defaults.
 Do not suggest broad rule removals unless a specific rule is creating confirmed
 bad results for this repository.
+
+## Personal Configuration for ChatGPT/Codex
+
+Codex supports a user-level AGENTS.md that applies across repositories.
+
+Default locations:
+
+- Windows: `%USERPROFILE%\.codex\AGENTS.md`
+- macOS and Linux: `~/.codex/AGENTS.md`
+
+Open this file for editing in VS Code from PowerShell, Bash, or Zsh:
+
+```shell
+code "$HOME/.codex/AGENTS.md"
+```
+
+This personal file is stored outside project repositories and is not
+shared with other contributors.

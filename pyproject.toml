@@ -129,8 +129,6 @@ docs = [
 
 # === TOOL: HATCH BUILD TOOL ===
 
-# === TOOL: HATCH BUILD TOOL ===
-
 [tool.hatch]
 # WHY: Version is derived from git tags at build time.
 version.source = "vcs"
@@ -168,3 +166,19 @@ default-groups = "all"
 
 # WHY: Allow time for newly published dependency releases to be evaluated.
 exclude-newer = "7 days"
+
+# REQ: Include in every project where dynamic = ["version"].
+# OBS: Leave out of projects with a fixed version.
+# WHY: hatch-vcs sets the version when the project is built;
+#      uv reuses the editable build until a cache key changes.
+#      Rebuilding on each commit or tag keeps the reported
+#      version naming the current commit.
+# WHY: Setting cache-keys replaces uv's default, so list
+#      pyproject.toml to keep rebuilding when it changes.
+# OBS: The first uv run after a commit or tag rebuilds (about a second).
+# REQ: Commit before a recorded run. Uncommitted changes appear
+#      only as a .dYYYYMMDD suffix, not as a commit.
+cache-keys = [
+    { file = "pyproject.toml" },
+    { git = { commit = true, tags = true } },
+]

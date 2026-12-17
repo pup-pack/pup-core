@@ -1,7 +1,7 @@
 # ============================================================
 # .github/workflows/sbom.yml (ALL-REPOS)
 # ============================================================
-# Updated: 2026-12-11
+# Updated: 2026-12-15
 #
 # REQ: Generate Software Bills of Materials (SBOMs), which
 #      inventory software components and dependencies.

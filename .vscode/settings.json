@@ -1,14 +1,14 @@
 // ============================================================
-// .vscode/settings.json (ALL-REPOS)
+// .vscode/settings.json (ALL-PY-SRC-REPOS)
 // ============================================================
-// Updated: 2026-10-11
+// Updated: 2026-12-06
 //
 // WHAT: A configuration file for project-specific VS Code editor settings.
 //       JSONC is JSON with comments, supported by VS Code configuration files.
-//       This file identifies preferred formatters for common file types.
+//       This file identifies preferred formatters for common file types,
+//       including Python (Ruff).
 //
-// WHEN: Use in professional projects to share consistent editor conventions
-//       without requiring contributors to configure everything individually.
+// WHEN: Use in Python projects with source code under src/.
 //
 // WHY: Consistent formatting makes project files easier to read and maintain.
 //      Shared settings help contributors use appropriate formatting tools
@@ -21,7 +21,9 @@
 // REQ: Shared settings MUST NOT modify Python environments, terminals,
 //      execution commands, or other unrelated development behavior.
 //
-// OBS: External formatters should be recommended in extensions.json.
+// OBS: Extends the ALL-REPOS settings with the Python formatter (Ruff)
+//      and the GitHub workflow schema for YAML validation.
+// OBS: Every formatter listed is recommended in extensions.json;
 //      VS Code's built-in JSON and JSONC formatters need no installation.
 // OBS: Language-specific formatter settings are listed alphabetically.
 // ============================================================
@@ -41,10 +43,21 @@
   "[markdown]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff"
+  },
   "[toml]": {
     "editor.defaultFormatter": "tamasfe.even-better-toml"
   },
   "[yaml]": {
     "editor.defaultFormatter": "redhat.vscode-yaml"
+  },
+
+  // WHY: Validate GitHub Actions workflow files against the official schema.
+  "yaml.schemas": {
+    "https://json.schemastore.org/github-workflow.json": [
+      ".github/workflows/*.yml",
+      ".github/workflows/*.yaml"
+    ]
   }
 }

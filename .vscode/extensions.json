@@ -1,5 +1,5 @@
 // ============================================================
-// .vscode/extensions.json (ALL-REPOS)
+// .vscode/extensions.json (ALL-PY-SRC-REPOS)
 // ============================================================
 // Updated: 2026-10-11
 //
@@ -46,10 +46,46 @@
     // ============================================================
     "redhat.vscode-yaml", // YAML syntax, validation, formatting
     "tamasfe.even-better-toml", // TOML syntax, validation
+    "mechatroner.rainbow-csv", // Color-code CSV columns for readability
     // ============================================================
     // === PROJECT INFRASTRUCTURE ===
     // ============================================================
     "editorconfig.editorconfig", // Respects .editorconfig settings (indentation, line endings)
-    "github.vscode-github-actions" // Syntax highlighting for .github/workflows/*.yml
+    "github.vscode-github-actions", // Syntax highlighting for .github/workflows/*.yml
+    // ============================================================
+    // === PYTHON DEVELOPMENT ===
+    // ============================================================
+    "astral-sh.ty", // Python type checking and language support
+    "charliermarsh.ruff", // Python linting and formatting
+    "ms-python.python", // Core Python development support
+    // ============================================================
+    // === PYTHON FILE PATH ASSISTANCE ===
+    // ============================================================
+    "christian-kohler.path-intellisense", // Autocomplete for file paths in Python strings (e.g., "data/file.csv")
+    // NOTE: Terminal autocomplete (tab/right-arrow) is built into the shell (bash/zsh/PowerShell), not VS Code
+    // ============================================================
+    // === PYTHON NOTEBOOKS ===
+    // ============================================================
+    "marimo-team.vscode-marimo", // Marimo notebook support
+    // "ms-toolsai.jupyter", // Core Jupyter support for .ipynb files
+    // "ms-toolsai.jupyter-keymap", // Jupyter keyboard shortcuts in VS Code
+    // "ms-toolsai.jupyter-renderers", // Rich output rendering (plots, dataframes)
+    // "ms-toolsai.vscode-jupyter-cell-tags", // Cell tagging for notebook organization
+    // ============================================================
+    // === DATABASE TOOLS ===
+    // ============================================================
+    // "mtxr.sqltools", // SQL query editor and database connections
+    // "qwtel.sqlite-viewer", // View .db files as tables in VS Code
+    // "ChuckJonas.duckdb", // DuckDB client: query CSV/Parquet/.duckdb in-editor (unofficial; no official ext exists)
+    // "RandomFractalsInc.duckdb-sql-tools", // alt: DuckDB SQL Tools (Preview)
+  ],
+  "unwantedRecommendations": [
+    // ============================================================
+    // === ALTERNATIVES TO STANDARD PYTHON TOOLING ===
+    // ============================================================
+    "ms-python.black-formatter", // Ruff handles formatting
+    "ms-python.isort", // Ruff handles import sorting
+    "ms-pyright.pyright", // ty provides type checking
+    "ms-python.vscode-pylance" // ty provides Python language support
   ]
 }
