@@ -13,6 +13,15 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ---
 
+## [0.5.0] - 2026-12-23
+
+### Changed
+
+- Do not select the PyPI template layer when `pyproject.toml` has a
+  `Private ::` classifier, such as `"Private :: Do Not Upload"`.
+
+---
+
 ## [0.4.0] - 2026-12-16
 
 ### Changed
@@ -267,7 +276,8 @@ git push origin :refs/tags/vX.Z.Y
 
 ## Links
 
-[Unreleased]: https://github.com/pup-pack/pup-core/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/pup-pack/pup-core/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/pup-pack/pup-core/releases/tag/v0.5.0
 [0.4.0]: https://github.com/pup-pack/pup-core/releases/tag/v0.4.0
 [0.3.0]: https://github.com/pup-pack/pup-core/releases/tag/v0.3.0
 [0.2.0]: https://github.com/pup-pack/pup-core/releases/tag/v0.2.0

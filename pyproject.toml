@@ -134,7 +134,7 @@ docs = [
 version.source = "vcs"
 
 # Used when no git tags are present. Keep in sync with CITATION.cff.
-version.fallback-version = "0.4.0"
+version.fallback-version = "0.5.0"
 
 # WHY: Allow hatch-vcs to find the Git root from isolated build contexts.
 version.raw-options.search_parent_directories = true

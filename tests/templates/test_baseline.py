@@ -65,6 +65,32 @@ def test_missing_or_wrong_tables(tmp_path: Path, metadata: str) -> None:
     assert _layers(tmp_path) == _BASE
 
 
+@pytest.mark.parametrize(
+    ("classifiers", "expected"),
+    [
+        ('["Private :: Do Not Upload"]', _BASE),
+        ('["Typing :: Typed", "Private :: Do Not Upload"]', _BASE),
+        ('["Private :: Internal"]', _BASE),
+        ('["Typing :: Typed"]', _PYPI),
+        ('["Topic :: Private :: Other"]', _PYPI),
+        ("[]", _PYPI),
+        ('"Private :: Do Not Upload"', _PYPI),
+    ],
+)
+def test_private_classifier(
+    tmp_path: Path, classifiers: str, expected: list[str]
+) -> None:
+    """A private project should not get the PyPI publication layer."""
+    (tmp_path / "src").mkdir()
+    (tmp_path / "pyproject.toml").write_text(
+        f"[project]\nclassifiers = {classifiers}\n"
+        "[project.urls]\n[build-system]\n[tool.hatch.version]",
+        encoding="utf-8",
+    )
+
+    assert _layers(tmp_path) == expected
+
+
 def test_invalid_metadata(tmp_path: Path) -> None:
     """Report malformed TOML instead of guessing the publication layer."""
     (tmp_path / "src").mkdir()
