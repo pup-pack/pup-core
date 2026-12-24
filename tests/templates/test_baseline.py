@@ -172,3 +172,61 @@ def test_local_template_edits(repository: Path) -> None:
         path.unlink()
 
         assert list_template_files(snapshot=snapshot, layers=["ALL"]) == []
+
+
+def _make_lean_repository(root: Path) -> None:
+    """Create the markers of an SE Lean repository."""
+    for name in ("lakefile.toml", "lean-toolchain", "SE_MANIFEST.toml"):
+        (root / name).write_text("", encoding="utf-8")
+    for name in ("SE", "SETest"):
+        (root / name).mkdir()
+
+
+def test_lean_layer(tmp_path: Path) -> None:
+    """An SE Lean repository gets the Lean layer after any Python layers."""
+    _make_lean_repository(tmp_path)
+    assert _layers(tmp_path) == ["ALL", "ALL-LEAN"]
+
+    (tmp_path / "pyproject.toml").write_text("", encoding="utf-8")
+    assert _layers(tmp_path) == ["ALL", "ALL-PY", "ALL-LEAN"]
+
+
+@pytest.mark.parametrize(
+    "missing", ["lakefile.toml", "lean-toolchain", "SE_MANIFEST.toml", "SE", "SETest"]
+)
+def test_lean_layer_needs_every_marker(tmp_path: Path, missing: str) -> None:
+    """Other Lean projects do not get checks that they cannot pass."""
+    _make_lean_repository(tmp_path)
+    path = tmp_path / missing
+    if path.is_dir():
+        path.rmdir()
+    else:
+        path.unlink()
+
+    assert _layers(tmp_path) == ["ALL"]
+
+
+def test_if_present_files(tmp_path: Path) -> None:
+    """Files in ALL-IF-PRESENT are selected only where they already exist."""
+    templates = tmp_path / "templates"
+    root = tmp_path / "repo"
+    for folder in (templates / "ALL-IF-PRESENT/.github", templates / "ALL", root):
+        folder.mkdir(parents=True)
+    for name in ("ALL-IF-PRESENT/a.yaml", "ALL-IF-PRESENT/.github/b.yml"):
+        (templates / name).write_text("standard", encoding="utf-8")
+
+    def selected() -> dict[str, str]:
+        with fetch_template_snapshot(source=TemplateSource(local_path=templates)) as s:
+            files = list_template_files(snapshot=s, layers=["ALL"], repo_root=root)
+        return {item.target_path: item.layer for item in files}
+
+    assert selected() == {}
+
+    (root / ".github").mkdir()
+    (root / ".github/b.yml").write_text("old", encoding="utf-8")
+    assert selected() == {".github/b.yml": "ALL-IF-PRESENT"}
+
+    # A selected layer overrides the same file.
+    (templates / "ALL/.github").mkdir()
+    (templates / "ALL/.github/b.yml").write_text("layer", encoding="utf-8")
+    assert selected() == {".github/b.yml": "ALL"}

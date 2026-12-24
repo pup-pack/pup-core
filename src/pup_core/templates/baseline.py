@@ -5,6 +5,12 @@ from pathlib import Path
 from pup_core.inspect.pyproject import load_pyproject
 from pup_core.templates.types import TemplateFile, TemplateSnapshot
 
+# WHY: These markers are what the shared Lean workflow and release script require.
+_LEAN_FILES = frozenset({"SE_MANIFEST.toml", "lakefile.toml", "lean-toolchain"})
+_LEAN_FOLDERS = ("SE", "SETest")
+
+_IF_PRESENT_LAYER = "ALL-IF-PRESENT"
+
 __all__ = [
     "infer_layers",
     "list_template_files",
@@ -43,6 +49,9 @@ def infer_layers(
     if has_py and has_src and _is_pypi_project(repo_root):
         layers.append("ALL-PY-SRC-PYPI")
 
+    if files >= _LEAN_FILES and all((repo_root / f).is_dir() for f in _LEAN_FOLDERS):
+        layers.append("ALL-LEAN")
+
     return layers
 
 
@@ -50,12 +59,19 @@ def list_template_files(
     *,
     snapshot: TemplateSnapshot,
     layers: tuple[str, ...] | list[str],
+    repo_root: Path | None = None,
 ) -> list[TemplateFile]:
     """Return effective template files for selected additive layers.
 
     Later layers override earlier layers for the same target path.
+
+    When repo_root is given, files in the ALL-IF-PRESENT folder are included
+    only if the repository already has them. Any selected layer overrides them.
     """
     by_target: dict[str, TemplateFile] = {}
+
+    if repo_root is not None:
+        layers = (_IF_PRESENT_LAYER, *layers)
 
     for layer in layers:
         layer_root = snapshot.root / layer
@@ -73,6 +89,13 @@ def list_template_files(
                 continue
 
             target_path = relative_path.removesuffix(".template")
+
+            if (
+                repo_root is not None
+                and layer == _IF_PRESENT_LAYER
+                and not (repo_root / target_path).is_file()
+            ):
+                continue
 
             by_target[target_path] = TemplateFile(
                 layer=layer,
