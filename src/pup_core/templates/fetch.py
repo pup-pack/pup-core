@@ -20,7 +20,7 @@ __all__ = [
     "resolve_ref_to_commit",
 ]
 
-_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+_SHA_RE = re.compile(r"^(?:[0-9a-f]{40}|[0-9a-f]{64})$")
 
 
 @contextmanager

@@ -1,47 +1,24 @@
 # ============================================================
+# SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+# SOURCE: https://github.com/pup-pack/templates
+# ============================================================
 # .github/workflows/deploy-zensical.yml (ALL-PY-REPOS)
 # ============================================================
-# Updated: 2026-12-15
+# Updated: 2026-12-29
 #
-# WHAT: A GitHub Actions workflow that automatically publishes project documentation.
-#       GitHub Actions is GitHub's built-in project automation service.
-#       This YAML file tells GitHub what commands to run and when to run them.
-#
-# WHEN: Use for projects that use Python tooling and Zensical to publish a
-#       professional documentation website describing the project,
-#       its data, methods, processes, and results.
-#       Projects do not need a src/ Python application.
-#
-# TRIGGER: Runs automatically when changes are pushed to the main branch.
-#          It can also be started manually from the GitHub Actions tab.
-#
-# WHY: Publishing documentation makes project work accessible to others.
-#      Automated deployment keeps the public website current without
-#      requiring the developer to rebuild and upload it manually.
-#
-# CI/CD: Continuous Integration (CI) automatically checks changes.
-#        Continuous Delivery/Deployment (CD) prepares or publishes work.
-#        This workflow performs CD by building and publishing the website.
-#        A separate workflow handles CI.
-#
-# SKILLS: Git, GitHub, GitHub Actions, CI/CD, automated deployment,
-#         project automation, and professional documentation.
-#
-# TOOLS: Zensical builds the documentation website.
-#        GitHub Pages hosts the published website.
-#        marimo (optional) publishes reactive Python notebooks with the docs.
-#
-# OBS: When pyproject.toml lists marimo, each marimo notebook is also
-#      published on the site (see step C1). No other setup is needed.
-# OBS: Repositories whose pyproject.toml does not list marimo skip step C1.
-# OBS: If .github/workflows/deploy-zensical-ga-ai.yml exists, that workflow
-#      publishes the site instead, and this workflow skips with a notice (A2).
-#      Each deploy workflow works on its own; neither waits for the other.
-#
+# WHY: Build and deploy documentation to GitHub Pages on pushes to main.
 # REQ: Repository MUST contain .python-version, uv.lock, and zensical.toml.
 # REQ: Repository Settings > Pages > Build and deployment > Source:
 #      GitHub Actions.
 # REQ: Deployment MUST use the committed uv.lock without updating it.
+# OBS: This workflow uses no caches, on purpose. The reasons are at each setting.
+#      Read them before turning a cache on to save time.
+# OBS: Projects do not need a src/ Python application.
+# OBS: When pyproject.toml lists marimo, each marimo notebook is also
+#      published on the site (see step C1). No other setup is needed.
+# OBS: If .github/workflows/deploy-zensical-ga-ai.yml exists, that workflow
+#      publishes the site instead, and this workflow skips with a notice (A2).
+#      Each deploy workflow works on its own; neither waits for the other.
 # ============================================================
 
 # ============================================================
@@ -70,9 +47,9 @@ permissions:
 
 concurrency:
   group: github-pages
-  cancel-in-progress: false
+  cancel-in-progress: true
   # WHY: GitHub Pages is a shared deployment target.
-  # OBS: Do not cancel an in-progress Pages deployment with another deployment.
+  # OBS: A newer deployment supersedes an earlier deployment.
 
 env:
   PYTHONUNBUFFERED: "1" # WHY: Real-time log output in CI.
@@ -136,13 +113,13 @@ jobs:
         # WHY: Sets Pages metadata used by upload-pages-artifact and deploy-pages.
         # OBS: Must run before the build step so base URL is available if needed.
 
-      - name: A4) Install uv (with caching and uv.lock awareness)
+      - name: A4) Install uv (without a cache)
         if: steps.docs_check.outputs.present == 'true'
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          enable-cache: true
-          cache-dependency-glob: "uv.lock"
-          # WHY: Invalidate dependency cache when the committed lockfile changes.
+          enable-cache: false
+          # WHY: Docs deploys use no caches. Old cached files have broken builds before,
+          #      and a slower build is better than publishing out-of-date pages.
 
       - name: A5) Install project Python
         if: steps.docs_check.outputs.present == 'true'

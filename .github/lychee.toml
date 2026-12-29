@@ -1,7 +1,10 @@
 # ============================================================
+# SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+# SOURCE: https://github.com/pup-pack/templates
+# ============================================================
 # .github/lychee.toml (ALL-REPOS)
 # ============================================================
-# Updated: 2026-12-11
+# Updated: 2026-12-23
 #
 # WHAT: A configuration file for automated link checking.
 #       Lychee checks links in project documentation and other files.

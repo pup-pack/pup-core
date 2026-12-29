@@ -13,6 +13,16 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ---
 
+## [0.7.0] - 2026-12-29
+
+### Fixed
+
+- Recognize both 40-character and 64-character Git commit identifiers.
+- Exclude projects without valid classifiers from the PyPI template layer.
+  Projects with a `Private ::` classifier remain excluded.
+
+---
+
 ## [0.6.0] - 2026-12-24
 
 ### Added
@@ -195,6 +205,11 @@ uv self update
 uvx pup-clean@latest
 uvx pup-clean@latest --delete
 npx markdownlint-cli2 --fix
+
+# check complexity; no output is good C or below is good
+uvx radon cc src -s -a -n C
+uvx radon cc src -s -a
+uvx radon mi src -s
 ```
 
 Required. Update GitHub Actions and
@@ -287,7 +302,8 @@ git push origin :refs/tags/vX.Z.Y
 
 ## Links
 
-[Unreleased]: https://github.com/pup-pack/pup-core/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/pup-pack/pup-core/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/pup-pack/pup-core/releases/tag/v0.7.0
 [0.6.0]: https://github.com/pup-pack/pup-core/releases/tag/v0.6.0
 [0.5.0]: https://github.com/pup-pack/pup-core/releases/tag/v0.5.0
 [0.4.0]: https://github.com/pup-pack/pup-core/releases/tag/v0.4.0

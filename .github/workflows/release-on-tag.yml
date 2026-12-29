@@ -1,7 +1,10 @@
 # ============================================================
+# SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+# SOURCE: https://github.com/pup-pack/templates
+# ============================================================
 # .github/workflows/release-on-tag.yml (ALL-REPOS)
 # ============================================================
-# Updated: 2026-12-15
+# Updated: 2026-12-23
 #
 # WHAT: Publish GitHub Releases for significant version tags.
 #
@@ -21,40 +24,62 @@
 # SEE: https://help.zenodo.org/docs/github/describe-software/
 # ============================================================
 
+# ============================================================
+# === ACTIONS TAB NAME FOR THIS WORKFLOW ===
+# ============================================================
+
 name: Release on Tag (MAJOR and MINOR only)
+
+# ============================================================
+# === TRIGGER ON ===
+# ============================================================
 
 on:
   push:
     tags:
-      - "v*"
+      - "v*" # WHY: Step B1 validates the full version and determines eligibility.
+
+# ============================================================
+# === PERMISSIONS/CONCURRENCY/ENVIRONMENT ===
+# ============================================================
 
 permissions:
-  contents: write
+  contents: write # WHY: Step B3 needs permission to create a GitHub Release.
 
 concurrency:
   group: release-on-tag-${{ github.ref }}
   cancel-in-progress: false
   # WHY: Prevent competing publication attempts for the same tag.
 
+# ============================================================
+# === JOBS ===
+# ============================================================
+
 jobs:
+
+  # ============================================================
+  # === JOB: PUBLISH GITHUB RELEASE ===
+  # ============================================================
+
   release:
     name: Publish GitHub Release
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 5 # WHY: Limit the time spent waiting for GitHub API calls.
 
     steps:
+
       # ============================================================
-      # === A) ASSEMBLE: Checkout code and set up environment ===
+      # === STEPS: ASSEMBLE ===
       # ============================================================
 
       - name: A1) Checkout repository code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: false
+          persist-credentials: false # WHY: Subsequent steps do not need Git credentials.
         # WHY: Required so all subsequent steps can access repo files.
 
       # ============================================================
-      # === B) CLASSIFY AND VALIDATE RELEASE TAG ===
+      # === STEPS: VALIDATE TAG AND PUBLISH RELEASE ===
       # ============================================================
 
       - name: B1) Classify release tag

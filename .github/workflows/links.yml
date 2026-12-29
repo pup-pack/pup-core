@@ -1,7 +1,10 @@
 # ============================================================
+# SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+# SOURCE: https://github.com/pup-pack/templates
+# ============================================================
 # .github/workflows/links.yml (ALL-REPOS)
 # ============================================================
-# Updated: 2026-12-15
+# Updated: 2026-12-23
 
 # WHY: Automated link checking.
 # OBS: Behavior is configured in .github/lychee.toml in this repository.

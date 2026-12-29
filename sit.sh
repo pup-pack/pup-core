@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # ============================================================
+# SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+# SOURCE: https://github.com/pup-pack/templates
+# ============================================================
 # sit.sh (ALL-PY-SRC-REPOS)
 # ============================================================
-# Updated: 2026-12-06
+# Updated: 2026-12-23
 # FOR: macOS and Linux (bash or zsh). On Windows, use sit.ps1 instead.
 #
 # WHAT: Gets a project situated in one command: installs Python,

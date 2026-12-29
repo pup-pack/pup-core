@@ -1,7 +1,10 @@
 # ============================================================
+# SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+# SOURCE: https://github.com/pup-pack/templates
+# ============================================================
 # .ruff.toml (ALL-PY-SRC-REPOS)
 # ============================================================
-# Updated: 2026-12-06
+# Updated: 2026-12-23
 #
 # WHAT: Settings for Ruff, which checks and formats Python code.
 #

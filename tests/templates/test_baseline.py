@@ -28,11 +28,26 @@ def _layers(root: Path) -> list[str]:
 @pytest.mark.parametrize(
     "metadata",
     [
-        '[build-system]\n[tool.hatch.version]\nsource="vcs"\n[project.urls]\nHome="x"',
-        '[project]\nurls.Home="x"\n[tool.hatch]\nversion.source="vcs"\n[build-system]',
-        'tool.hatch.version.source="vcs"\nproject.urls.Home="x"\nbuild-system={}',
-        '[ "build-system" ]\n[ tool . hatch . version ]\n[ project . urls ]',
-        '[project]\nurls={Home="x"}\n[build-system]\n[tool.hatch]\nversion={source="vcs"}',
+        (
+            '[build-system]\n[tool.hatch.version]\nsource="vcs"\n'
+            '[project]\nclassifiers=["Typing :: Typed"]\n[project.urls]\nHome="x"'
+        ),
+        (
+            '[project]\nclassifiers=["Typing :: Typed"]\nurls.Home="x"\n'
+            '[tool.hatch]\nversion.source="vcs"\n[build-system]'
+        ),
+        (
+            'tool.hatch.version.source="vcs"\nproject.urls.Home="x"\n'
+            'project.classifiers=["Typing :: Typed"]\nbuild-system={}'
+        ),
+        (
+            '[ "build-system" ]\n[ tool . hatch . version ]\n'
+            '[ project ]\nclassifiers=["Typing :: Typed"]\n[ project . urls ]'
+        ),
+        (
+            '[project]\nclassifiers=["Typing :: Typed"]\nurls={Home="x"}\n'
+            '[build-system]\n[tool.hatch]\nversion={source="vcs"}'
+        ),
     ],
 )
 def test_equivalent_tables(tmp_path: Path, metadata: str) -> None:
@@ -49,12 +64,30 @@ def test_equivalent_tables(tmp_path: Path, metadata: str) -> None:
 @pytest.mark.parametrize(
     "metadata",
     [
-        "# [build-system]\n[tool.hatch.version]\n[project.urls]",
-        '[build-system]\n[project.urls]\nHome="[tool.hatch.version]"',
-        "[build-system]\n[tool.hatch.version]",
-        '[build-system]\n[tool.hatch]\nversion="vcs"\n[project.urls]',
-        "[build-system]\n[project]\nurls=[]\n[tool.hatch.version]",
-        '[build-system]\n[project.urls]\n[tool.hatch]\n"version.source"="vcs"',
+        (
+            "# [build-system]\n[tool.hatch.version]\n"
+            '[project]\nclassifiers=["Typing :: Typed"]\n[project.urls]'
+        ),
+        (
+            '[build-system]\n[project]\nclassifiers=["Typing :: Typed"]\n'
+            '[project.urls]\nHome="[tool.hatch.version]"'
+        ),
+        (
+            "[build-system]\n[tool.hatch.version]\n"
+            '[project]\nclassifiers=["Typing :: Typed"]'
+        ),
+        (
+            '[build-system]\n[tool.hatch]\nversion="vcs"\n'
+            '[project]\nclassifiers=["Typing :: Typed"]\n[project.urls]'
+        ),
+        (
+            '[build-system]\n[project]\nclassifiers=["Typing :: Typed"]\n'
+            "urls=[]\n[tool.hatch.version]"
+        ),
+        (
+            '[build-system]\n[project]\nclassifiers=["Typing :: Typed"]\n'
+            '[project.urls]\n[tool.hatch]\n"version.source"="vcs"'
+        ),
     ],
 )
 def test_missing_or_wrong_tables(tmp_path: Path, metadata: str) -> None:
@@ -73,8 +106,10 @@ def test_missing_or_wrong_tables(tmp_path: Path, metadata: str) -> None:
         ('["Private :: Internal"]', _BASE),
         ('["Typing :: Typed"]', _PYPI),
         ('["Topic :: Private :: Other"]', _PYPI),
-        ("[]", _PYPI),
-        ('"Private :: Do Not Upload"', _PYPI),
+        ("[]", _BASE),
+        ('"Private :: Do Not Upload"', _BASE),
+        ('"Typing :: Typed"', _BASE),
+        ('[""]', _BASE),
     ],
 )
 def test_private_classifier(
@@ -122,7 +157,8 @@ def test_working_tree_layers(repository: Path) -> None:
 
     # Modified, unstaged metadata.
     path.write_text(
-        "[build-system]\n[project.urls]\n[tool.hatch.version]",
+        '[build-system]\n[project]\nclassifiers=["Typing :: Typed"]\n'
+        "[project.urls]\n[tool.hatch.version]",
         encoding="utf-8",
     )
     assert _layers(repository) == _PYPI

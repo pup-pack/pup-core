@@ -2,9 +2,12 @@
 
 <#
 ============================================================
+SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+SOURCE: https://github.com/pup-pack/templates
+============================================================
 sit.ps1 (ALL-PY-SRC-REPOS)
 ============================================================
-Updated: 2026-12-06
+Updated: 2026-12-23
 FOR: Windows PowerShell. On macOS or Linux, use sit.sh instead.
 
 WHAT: Gets a project situated in one command: installs Python,

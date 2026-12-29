@@ -1,29 +1,42 @@
 # ============================================================
-# .markdownlint-cli2.yaml (ALL-REPOS)
+# SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+# SOURCE: https://github.com/pup-pack/templates
 # ============================================================
-# Updated: 2026-06-27
+# .markdownlint-cli2.yaml (ALL-PY-SRC-PYPI REPOS)
+# ============================================================
+# Updated: 2026-12-23
 #
 # WHY: Check authored Markdown while ignoring generated output,
 # dependency directories, virtual environments, caches, and build artifacts.
 # REQ: Markdown lint should check source documentation, not generated docs,
 # dependency trees, coverage output, or runtime artifacts.
+# REQ: Stricter than .markdownlint.jsonc (beginner repos), never in conflict:
+# anything allowed there for a real reason is allowed here too.
 #
 # Run with:
 # npx markdownlint-cli2 --fix
 
-# === Authored Markdown inputs ===
+
+# ============================================================
+# === INPUT GLOBS ===
+# ============================================================
 
 globs:
   - "**/*.md"
 
-# === Generated, dependency, cache, and non-source ignores ===
-
+# ============================================================
+# === IGNORES ===
+# ============================================================
 ignores:
   # WHY: Virtual environments and dependency trees are not authored Markdown.
   - ".venv/**"
   - "**/.venv/**"
   - "node_modules/**"
   - "**/node_modules/**"
+
+  # WHY: Lean build output and downloaded packages are not authored Markdown.
+  - ".lake/**"
+  - "**/.lake/**"
 
   # WHY: Build and distribution output is generated.
   - "build/**"
@@ -53,13 +66,15 @@ ignores:
 
   # WHY: Extensionless repository metadata files are not authored Markdown.
   - "LICENSE"
+  - "NOTICE"
   - "CODEOWNERS"
   - ".github/CODEOWNERS"
   - "**/CODEOWNERS"
   - "**/.github/CODEOWNERS"
 
-# === Markdown lint defaults ===
-
+# ============================================================
+# === CONFIG ===
+# ============================================================
 config:
   default: true # WHY: Enable default Markdown rules as the project baseline.
 
@@ -73,8 +88,29 @@ config:
 
   # === Document structure ===
 
+  MD024:
+    siblings_only: true # WHY: Allow repeated headings in different sections (e.g., CHANGELOG versions).
   MD025: false # WHY: Allow multiple top-level headings in README/docs/index style files.
 
   # === Inline HTML ===
 
   MD033: false # WHY: Markdown allows raw HTML; docs may need embeds, details, video, images, and custom layout.
+
+  # === Code blocks ===
+
+  MD046: false # WHY: Zensical !!! notes indent their text, which looks like an indented code block.
+
+# ============================================================
+# === OVERRIDES (FILE-SPECIFIC)===
+# ============================================================
+
+overrides:
+  # WHY: GitHub templates are Markdown fragments, not standalone documents.
+  - filter:
+      - "**/PULL_REQUEST_TEMPLATE.md"
+      - "**/pull_request_template.md"
+      - "**/PULL_REQUEST_TEMPLATE/**/*.md"
+      - "**/ISSUE_TEMPLATE/**/*.md"
+    combine: merge
+    config:
+      MD041: false

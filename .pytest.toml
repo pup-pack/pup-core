@@ -1,33 +1,17 @@
 # ============================================================
+# SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+# SOURCE: https://github.com/pup-pack/templates
+# ============================================================
 # .pytest.toml (ALL-PY-SRC-REPOS)
 # ============================================================
-# Updated: 2026-12-06
+# Updated: 2026-12-23
 #
-# WHAT: A TOML configuration file for pytest, a Python testing framework.
-#       pytest discovers and executes automated tests to verify code behavior.
-#
-# WHEN: Use in Python projects with source code under src/ and automated tests.
-#       pytest reads this file automatically when running tests.
-#
-# WHY: Maintain consistent test discovery, coverage reporting,
-#      and validation settings across professional Python projects.
-#
-# HOW: Open a terminal in the repository root and run:
-#
-#      uv run python -m pytest
-#
-# TOOLS: pytest discovers and executes Python tests.
-#        pytest-cov measures how much project code is exercised by tests.
-#
-# SKILLS: Automated testing, test discovery, code coverage,
-#         Python validation, and configuration management.
-#
+# WHY: Keep test discovery, coverage, and validation settings consistent.
 # REQ: Python projects using this configuration require pytest 9 or later.
-#
-# OBS: Coverage reports identify tested and untested lines of source code.
 # OBS: Tests fail when measured coverage is below the configured threshold.
-#
 # CUSTOM: Adjust the coverage threshold to meet project requirements.
+#
+# HOW: uv run python -m pytest
 # ============================================================
 
 [pytest]

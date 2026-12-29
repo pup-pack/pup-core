@@ -110,10 +110,10 @@ def list_template_files(
 
 
 def _is_pypi_project(repo_root: Path) -> bool:
-    """Return whether repository metadata indicates a published package.
+    """Return whether repository metadata indicates a publishable package.
 
-    A classifier starting with "Private ::" means the project is not published,
-    whatever else its metadata says. PyPI refuses uploads that have one.
+    Projects without classifiers are not intended for PyPI.
+    A classifier starting with "Private ::" also excludes publication.
     """
     pyproject_path = repo_root / "pyproject.toml"
 
@@ -127,7 +127,13 @@ def _is_pypi_project(repo_root: Path) -> bool:
             "tool": {"hatch": {"version": dict()}},
             "project": {"urls": dict()} as project,
         }:
-            return not _is_private(project.get("classifiers"))
+            classifiers = project.get("classifiers")
+            return (
+                isinstance(classifiers, list)
+                and bool(classifiers)
+                and all(isinstance(item, str) and item.strip() for item in classifiers)
+                and not _is_private(classifiers)
+            )
         case _:
             return False
 

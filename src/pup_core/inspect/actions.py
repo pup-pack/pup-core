@@ -66,14 +66,13 @@ _NAME_RE = re.compile(
 )
 
 
-# Match an immutable 40-character Git commit SHA, for example:
-#   3b7c4f1e2d8a9b0c1234567890abcdef12345678
+# Match an immutable 40-character or 64-character Git commit SHA.
 #
 # ^                 Start of the entire string.
 # [0-9a-fA-F]       Allow hexadecimal digits in either case.
-# {40}              Require exactly 40 hexadecimal characters.
+# {40} or {64}      Require exactly 40 or 64 hexadecimal characters.
 # $                 Require the end of the string.
-_SHA_RE = re.compile(r"^[0-9a-fA-F]{40}$")
+_SHA_RE = re.compile(r"^(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64})$")
 
 
 # Match a moving major-version GitHub Action tag, for example:

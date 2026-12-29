@@ -1,7 +1,10 @@
 # ============================================================
+# SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+# SOURCE: https://github.com/pup-pack/templates
+# ============================================================
 # .github/.yamllint.yml (ALL-REPOS)
 # ============================================================
-# Updated: 2026-12-11
+# Updated: 2026-12-23
 #
 # REQ: Repositories with YAML SHOULD validate their YAML files.
 # REQ: Linting rules SHOULD identify errors without introducing

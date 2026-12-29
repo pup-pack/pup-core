@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # ============================================================
+# SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+# SOURCE: https://github.com/pup-pack/templates
+# ============================================================
 # shape.sh (ALL-REPOS) - Show Project Shape
 # ============================================================
-# Updated: 2026-12-06
+# Updated: 2026-12-23
 # FOR: macOS and Linux (bash or zsh). On Windows, use shape.ps1 instead.
 #
 # WHAT: Lists the files and folders in a project, skipping generated

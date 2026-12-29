@@ -1,7 +1,10 @@
 # ============================================================
+# SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+# SOURCE: https://github.com/pup-pack/templates
+# ============================================================
 # .github/workflows/sbom.yml (ALL-REPOS)
 # ============================================================
-# Updated: 2026-12-15
+# Updated: 2026-12-23
 #
 # REQ: Generate Software Bills of Materials (SBOMs), which
 #      inventory software components and dependencies.
@@ -31,6 +34,7 @@
 # ============================================================
 # === ACTIONS TAB NAME FOR THIS WORKFLOW ===
 # ============================================================
+
 name: SBOM
 
 # ============================================================
@@ -71,6 +75,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+
       # ============================================================
       # === STEPS: ASSEMBLE ===
       # ============================================================
@@ -78,15 +83,16 @@ jobs:
       - name: A1) Checkout repository code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: false
+          persist-credentials: false # WHY: Subsequent steps do not need Git credentials.
         # WHY: Syft must inspect the checked-out repository and its
         # dependency metadata to construct the SBOM.
 
       # ============================================================
       # === STEPS: BUILD SBOM ARTIFACTS ===
       # ============================================================
+
       - name: B1) Generate SPDX JSON SBOM
-        uses: step-security/sbom-action@eb16f44c4d6e93eb081c681c2be26df28c3ad79a # v0.24.3
+        uses: step-security/sbom-action@99ff15a58bde04a418382ee29de5e7550e06dc07 # v0.24.4
         with:
           path: .
           format: spdx-json
@@ -99,7 +105,7 @@ jobs:
         # inventory to GitHub's Dependency Graph.
 
       - name: B2) Generate CycloneDX JSON SBOM
-        uses: step-security/sbom-action@eb16f44c4d6e93eb081c681c2be26df28c3ad79a # v0.24.3
+        uses: step-security/sbom-action@99ff15a58bde04a418382ee29de5e7550e06dc07 # v0.24.4
         with:
           path: .
           format: cyclonedx-json
@@ -159,6 +165,6 @@ jobs:
           if-no-files-found: warn
 
       - name: C3) Remove temporary files
-        if: always()
+        if: always() # WHY: Remove temporary files even if generation or upload fails.
         shell: bash
         run: rm -f "$RUNNER_TEMP"/sbom.spdx.json "$RUNNER_TEMP"/sbom.cdx.json "$RUNNER_TEMP"/sbom.*.generator.json
