@@ -234,6 +234,7 @@ If Mac/linux, use `bash sit.sh`.
 ./sit.ps1
 uvx cffconvert --validate
 uvx --with packaging validate-pyproject pyproject.toml
+uvx pup-check@latest
 ```
 
 Preview documentation. Visit <http://localhost:8000>. Hit CTRL+c to quit.
