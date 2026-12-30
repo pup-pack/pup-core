@@ -7,7 +7,7 @@ SOURCE: https://github.com/pup-pack/templates
 ============================================================
 sit.ps1 (ALL-PY-SRC-REPOS)
 ============================================================
-Updated: 2026-12-23
+Updated: 2026-12-30
 FOR: Windows PowerShell. On macOS or Linux, use sit.sh instead.
 
 WHAT: Gets a project situated in one command: installs Python,
@@ -34,6 +34,9 @@ HOW: 1. Open the project folder in VS Code.
 
 OBS: Updates dependency and hook versions, then stages changes
      with git add . Review all changes before committing.
+OBS: Stops at the first error, including type errors and failed tests.
+     The first git hooks pass may correct files, so only the second must succeed.
+     uv audit only reports, because a fix may not be available yet.
 OBS: Skips tests or docs with a note if tests/ or zensical.toml is missing.
 ============================================================
 #>
@@ -84,7 +87,7 @@ Invoke-Step { git add . }
 Invoke-Step { uvx prek run --all-files }
 
 # === Type check ===
-Invoke-ReportOnly { uv run ty check } "ty found type issues (see above). Continuing; fix them when you can."
+Invoke-Step { uv run ty check }
 
 # === Tests ===
 $testFiles = @()
