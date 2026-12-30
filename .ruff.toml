@@ -4,7 +4,7 @@
 # ============================================================
 # .ruff.toml (ALL-PY-SRC-REPOS)
 # ============================================================
-# Updated: 2026-12-23
+# Updated: 2026-12-30
 #
 # WHAT: Settings for Ruff, which checks and formats Python code.
 #
@@ -24,6 +24,7 @@
 
 [lint]
 extend-select = [
+    "B",  # WHY: flake8-bugbear checks for likely bugs and design problems in Python code.
     "D1",   # WHY: Modules, classes, and functions have docstrings.
     "D417", # WHY: An Args section lists every argument.
     "D419", # WHY: Docstrings are not empty.

@@ -4,7 +4,7 @@
 # ============================================================
 # .pytest.toml (ALL-PY-SRC-REPOS)
 # ============================================================
-# Updated: 2026-12-23
+# Updated: 2026-12-30
 #
 # WHY: Keep test discovery, coverage, and validation settings consistent.
 # REQ: Python projects using this configuration require pytest 9 or later.
@@ -32,7 +32,14 @@ pythonpath = ["src"]
 
 # === TEST EXECUTION AND COVERAGE ===
 
+# WHY: Catch misspelled settings and markers, and unexpected passes.
+strict = true
+
+# WHY: Show log messages when a test fails.
+log_level = "INFO"
+
 addopts = [
+    "-ra",                       # WHY: List skipped and failed tests with reasons.
     "--cov=src",                 # WHY: Measure coverage of Python source code.
     "--cov-fail-under=20",       # WHY: Establish a minimum coverage threshold.
     "--cov-report=term-missing", # WHY: Report lines not exercised by tests.
