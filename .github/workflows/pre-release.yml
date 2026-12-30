@@ -4,10 +4,13 @@
 # ============================================================
 # .github/workflows/pre-release.yml (ALL-PY-SRC-PYPI-REPOS)
 # ============================================================
-# Updated: 2026-12-24
+# Updated: 2026-12-30
 #
-# WHY: Validate tagged Python package artifacts before release.
+# WHY: Validate tagged Python package artifacts and generate
+#      release SBOMs (Software Bills of Materials) before release.
 # REQ: Reusable by PyPI package repositories.
+# OBS: SBOMs scan the whole repository, so they can list development
+#      tools as well as the packages that users install.
 # OBS: Generic only; repo-specific artifact checks belong in separate workflows.
 
 name: Pre-Release Checks and Build
@@ -116,18 +119,51 @@ jobs:
         env:
           STEPS_VER_OUTPUTS_PLAIN: ${{ steps.ver.outputs.plain }}
 
-      - name: B5) Install dependencies from committed lockfile
+      # WHY: Generate SBOMs before installing dependencies, so that the scan
+      #      reads the committed uv.lock and not an installed environment.
+      # OBS: Files are written outside the workspace so that the second
+      #      scan does not catalog the first output.
+
+      - name: B5) Generate release SPDX SBOM
+        uses: step-security/sbom-action@99ff15a58bde04a418382ee29de5e7550e06dc07 # v0.24.4
+        with:
+          path: .
+          format: spdx-json
+          output-file: ${{ runner.temp }}/sbom.spdx.json
+          upload-artifact: false # WHY: Step B10 uploads both SBOMs together.
+          upload-release-assets: false # WHY: release-pypi.yml attaches the SBOMs.
+
+      - name: B6) Generate release CycloneDX SBOM
+        uses: step-security/sbom-action@99ff15a58bde04a418382ee29de5e7550e06dc07 # v0.24.4
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: ${{ runner.temp }}/sbom.cdx.json
+          upload-artifact: false # WHY: Step B10 uploads both SBOMs together.
+          upload-release-assets: false # WHY: release-pypi.yml attaches the SBOMs.
+
+      - name: B7) Install dependencies from committed lockfile
         run: uv sync --frozen
         # WHY: Install all configured dependency groups exactly from uv.lock.
         # REQ: Release validation MUST fail rather than update a stale lockfile.
 
-      - name: B6) Validate built artifacts
+      - name: B8) Validate built artifacts
         run: uvx twine check dist/*
         # WHY: Confirm wheel and sdist metadata are valid before publishing.
 
-      - name: B7) Upload built distribution artifact
+      - name: B9) Upload built distribution artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
           path: dist/*
         # WHY: Publish the exact validated artifacts to the release workflow.
+
+      - name: B10) Upload release SBOMs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-sboms
+          path: |
+            ${{ runner.temp }}/sbom.spdx.json
+            ${{ runner.temp }}/sbom.cdx.json
+          if-no-files-found: error
+        # WHY: Keep SBOMs separate, so that PyPI receives only distributions.
