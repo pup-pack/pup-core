@@ -91,8 +91,7 @@ for failure semantics, examples, compatibility, and limitations.
 
 ## Contributing
 
-See [CONTRIBUTING.md](https://github.com/pup-pack/pup-core/blob/main/CONTRIBUTING.md)
-for development setup, validation, and contribution instructions.
+[CONTRIBUTING.md](https://github.com/pup-pack/pup-core/blob/main/CONTRIBUTING.md)
 
 ## Documentation
 

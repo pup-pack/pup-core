@@ -13,6 +13,15 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ---
 
+## [0.7.1] - 2026-12-30
+
+### Fixed
+
+- Include the parse error and its position when `pyproject.toml` is invalid.
+- Include the reason when a template ref cannot be resolved.
+
+---
+
 ## [0.7.0] - 2026-12-29
 
 ### Changed
@@ -206,6 +215,8 @@ Recommended on Windows. Keep tools updated and check Markdown (requires extra to
 ```shell
 git update-git-for-windows
 uv self update
+
+$env:GITHUB_TOKEN = gh auth token
 uvx pup-clean@latest
 uvx pup-clean@latest --delete
 npx markdownlint-cli2 --fix
@@ -223,6 +234,8 @@ for security findings.
 Informational/ignored and some suppressed are fine.
 
 ```shell
+$env:GITHUB_TOKEN = gh auth token
+uvx pup-up@latest --write
 uvx gha-tools@latest autoupdate --pin=all -s specific --write .github/workflows
 uvx zizmor@latest .github/
 ```
@@ -237,7 +250,7 @@ uvx --with packaging validate-pyproject pyproject.toml
 uvx pup-check@latest
 ```
 
-Preview documentation. Visit <http://localhost:8000>. Hit CTRL+c to quit.
+Recommended. Check docs. CTRL+c to quit.
 
 ```shell
 uv run python -m zensical serve
@@ -307,7 +320,8 @@ git push origin :refs/tags/vX.Z.Y
 
 ## Links
 
-[Unreleased]: https://github.com/pup-pack/pup-core/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/pup-pack/pup-core/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/pup-pack/pup-core/releases/tag/v0.7.1
 [0.7.0]: https://github.com/pup-pack/pup-core/releases/tag/v0.7.0
 [0.6.0]: https://github.com/pup-pack/pup-core/releases/tag/v0.6.0
 [0.5.0]: https://github.com/pup-pack/pup-core/releases/tag/v0.5.0

@@ -24,7 +24,7 @@ def load_pyproject(root: Path) -> dict[str, Any]:
         with path.open("rb") as file:
             return tomllib.load(file)
     except tomllib.TOMLDecodeError as exc:
-        raise PyprojectError(f"Invalid pyproject.toml: {path}") from exc
+        raise PyprojectError(f"Invalid pyproject.toml: {path}: {exc}") from exc
 
 
 def inspect_pyproject(root: Path) -> PyprojectInfo:

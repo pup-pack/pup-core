@@ -98,7 +98,7 @@ def resolve_ref_to_commit(
         with urlopen(request, timeout=30) as response:
             value = response.read().decode("utf-8").strip()
     except (HTTPError, URLError) as exc:
-        raise RuntimeError(f"Could not resolve template ref: {url}") from exc
+        raise RuntimeError(f"Could not resolve template ref: {url} ({exc})") from exc
 
     if _SHA_RE.fullmatch(value):
         return value
