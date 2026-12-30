@@ -11,6 +11,10 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
+### Changed
+
+- Linked the PUP Pack tools from README.md.
+
 ---
 
 ## [0.7.2] - 2026-12-30

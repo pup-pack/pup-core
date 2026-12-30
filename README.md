@@ -97,8 +97,12 @@ for failure semantics, examples, compatibility, and limitations.
 
 ## Documentation
 
-- [Documentation](https://pup-pack.github.io/pup-core/)
+[Documentation](https://pup-pack.github.io/pup-core/)
 
 ## License
 
 [MIT](https://github.com/pup-pack/pup-core/blob/main/LICENSE)
+
+## PUP Pack
+
+[Professional Upkeep of Projects (PUP) tools](https://github.com/pup-pack)
