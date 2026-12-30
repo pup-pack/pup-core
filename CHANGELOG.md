@@ -292,8 +292,8 @@ Verify actions run on GitHub. After success
 the following commands are the equivalent of:
 
 ```shell
-git tag vX.Y.Z -m "X.Y.Z"
-git push origin vX.Y.Z
+# git tag vX.Y.Z -m "X.Y.Z"
+# git push origin vX.Y.Z
 ```
 
 ```shell
