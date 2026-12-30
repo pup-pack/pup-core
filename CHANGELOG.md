@@ -13,6 +13,15 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ---
 
+## [0.7.2] - 2026-12-30
+
+### Fixed
+
+- Links
+- sbom action provides inspectable artifacts
+
+---
+
 ## [0.7.1] - 2026-12-30
 
 ### Fixed
@@ -314,13 +323,14 @@ Preserve existing version tags when retrying publication.
 ## Delete an Incorrect Tag (Only As Needed)
 
 ```shell
-git tag -d vX.Z.Y
-git push origin :refs/tags/vX.Z.Y
+git tag -d vX.Y.Z
+git push origin :refs/tags/vX.Y.Z
 ```
 
 ## Links
 
-[Unreleased]: https://github.com/pup-pack/pup-core/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/pup-pack/pup-core/compare/v0.7.2...HEAD
+[0.7.2]: https://github.com/pup-pack/pup-core/releases/tag/v0.7.2
 [0.7.1]: https://github.com/pup-pack/pup-core/releases/tag/v0.7.1
 [0.7.0]: https://github.com/pup-pack/pup-core/releases/tag/v0.7.0
 [0.6.0]: https://github.com/pup-pack/pup-core/releases/tag/v0.6.0

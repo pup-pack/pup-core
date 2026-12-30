@@ -4,7 +4,7 @@
 
 `pup-core` provides shared repository inspection, typing, path-safety,
 normalization, and planning primitives for the
-Professional Python Project Updater (`pup`) tool family.
+Professional Upkeep of Projects (PUP) tool family.
 
 It is the common foundation used by the user-facing tools and centralizes behavior across those tools.
 
@@ -38,8 +38,20 @@ understanding repository characteristics such as:
 - project metadata
 - Python versions
 - repository-relative paths
+- recursive repository discovery
+- Git file history and tracked-file inspection
+- Python source files and module docstrings
+- GitHub Actions workflows and action versions
+- canonical templates and template layers
+- repository file comparison
+- filesystem traversal and logical size measurement
 
 ## See Also
 
 - [Repository and Filesystem Safety](./safety.md)
-- [API](./api.md)
+- [API Reference](./api.md)
+- [Source Repository](https://github.com/pup-pack/pup-core)
+- [PyPI Package](https://pypi.org/project/pup-core/)
+- [Contributing](https://github.com/pup-pack/pup-core/blob/main/CONTRIBUTING.md)
+- [Changelog](https://github.com/pup-pack/pup-core/blob/main/CHANGELOG.md)
+- [Professional Upkeep of Projects (PUP) tools](https://github.com/pup-pack)

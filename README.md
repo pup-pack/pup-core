@@ -23,6 +23,8 @@ width="110">
 
 > Reusable repository inspection, filesystem safety, and project management primitives.
 
+Part of the PUP Pack (Professional Upkeep of Projects).
+
 ## Purpose
 
 `pup-core` provides shared, typed, cross-platform primitives for building
