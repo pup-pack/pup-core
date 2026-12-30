@@ -300,7 +300,7 @@ git push origin vX.Y.Z
 uvx pup-check@latest
 if ($LASTEXITCODE -ne 0) { throw "Repository validation failed" }
 
-$version = uv run --no-sync python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])"
+$version = uv run --no-sync python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['tool']['hatch']['version']['fallback-version'])"
 if ($LASTEXITCODE -ne 0 -or -not $version) { throw "Cannot read project version" }
 
 $tag = "v$version"
