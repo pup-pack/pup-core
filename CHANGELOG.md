@@ -14,6 +14,7 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 ### Changed
 
 - Linked the PUP Pack tools from README.md.
+- Updated `sit.ps1` and `sit.sh` to stop on type errors.
 
 ---
 

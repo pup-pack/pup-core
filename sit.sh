@@ -5,7 +5,7 @@
 # ============================================================
 # sit.sh (ALL-PY-SRC-REPOS)
 # ============================================================
-# Updated: 2026-12-23
+# Updated: 2026-12-30
 # FOR: macOS and Linux (bash or zsh). On Windows, use sit.ps1 instead.
 #
 # WHAT: Gets a project situated in one command: installs Python,
@@ -25,6 +25,9 @@
 #
 # OBS: Updates dependency and hook versions, then stages changes
 #      with git add . Review all changes before committing.
+# OBS: Stops at the first error, including type errors and failed tests.
+#      The first git hooks pass may correct files, so only the second must succeed.
+#      uv audit only reports, because a fix may not be available yet.
 # OBS: Skips tests or docs with a note if tests/ or zensical.toml is missing.
 # ============================================================
 
@@ -78,8 +81,7 @@ step git add .
 step uvx prek run --all-files
 
 # === Type check ===
-report_only "ty found type issues (see above). Continuing; fix them when you can." \
-    uv run ty check
+step uv run ty check
 
 # === Tests ===
 if [ -d tests ] && [ -n "$(find tests -type f \( -name 'test_*.py' -o -name '*_test.py' \))" ]; then
