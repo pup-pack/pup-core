@@ -54,4 +54,8 @@ understanding repository characteristics such as:
 - [PyPI Package](https://pypi.org/project/pup-core/)
 - [Contributing](https://github.com/pup-pack/pup-core/blob/main/CONTRIBUTING.md)
 - [Changelog](https://github.com/pup-pack/pup-core/blob/main/CHANGELOG.md)
-- [Professional Upkeep of Projects (PUP) tools](https://github.com/pup-pack)
+
+## PUP Pack
+
+This Python library is part of the
+[Professional Upkeep of Projects (PUP) tools](https://github.com/pup-pack).

@@ -105,4 +105,5 @@ for failure semantics, examples, compatibility, and limitations.
 
 ## PUP Pack
 
-[Professional Upkeep of Projects (PUP) tools](https://github.com/pup-pack)
+This Python library is part of the
+[Professional Upkeep of Projects (PUP) tools](https://github.com/pup-pack).
