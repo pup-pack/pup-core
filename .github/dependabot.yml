@@ -3,8 +3,10 @@
 # SOURCE: https://github.com/pup-pack/templates
 # ============================================================
 # .github/dependabot.yml (ALL-REPOS)
+# REQ: To keep local changes, add CUSTOM to the line above.
+#      pup-up will then skip updates to this file.
 # ============================================================
-# Updated: 2026-12-29
+# Updated: 2026-12-31
 #
 # WHAT: Dependabot automatically checks for dependency updates
 #       and opens pull requests proposing changes.

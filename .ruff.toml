@@ -3,8 +3,10 @@
 # SOURCE: https://github.com/pup-pack/templates
 # ============================================================
 # .ruff.toml (ALL-PY-SRC-REPOS)
+# REQ: To keep local changes, add CUSTOM to the line above.
+#      pup-up will then skip updates to this file.
 # ============================================================
-# Updated: 2026-12-30
+# Updated: 2026-12-31
 #
 # WHAT: Settings for Ruff, which checks and formats Python code.
 #

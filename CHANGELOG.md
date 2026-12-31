@@ -16,6 +16,7 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 - Linked the PUP Pack tools from README.md.
 - Updated `sit.ps1` and `sit.sh` to stop on type errors.
+- Streamlined CHANGELOG.md.
 
 ---
 
@@ -225,59 +226,32 @@ Follow these steps when creating a new release.
 
 ### Task 2. Set Up & Validate
 
-Recommended on Windows. Keep tools updated and check Markdown (requires extra tooling).
+NOTE: These commands will update key project support
+files to those maintained by the PUP pack projects
+and get the project situated for pushing or releasing.
+Informational and suppressed security findings are fine.
+To run steps one at a time,
+see [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ```shell
-git update-git-for-windows
-uv self update
-
+# Optional - helps with frequent uvx calls.
 $env:GITHUB_TOKEN = gh auth token
-uvx pup-clean@latest
-uvx pup-clean@latest --delete
-npx markdownlint-cli2 --fix
 
-# check complexity; no output is good C or below is good
-uvx radon cc src -s -a -n C
-uvx radon cc src -s -a
-uvx radon mi src -s
-```
-
-Required. Update GitHub Actions and
-pin all action references to specific vx.y.z SHAs.
-Then audit the resulting GitHub configuration
-for security findings.
-Informational/ignored and some suppressed are fine.
-
-```shell
-$env:GITHUB_TOKEN = gh auth token
+# Update supporting files.
 uvx pup-up@latest --write
-uvx gha-tools@latest autoupdate --pin=all -s specific --write .github/workflows
-uvx zizmor@latest .github/
+
+# Get project situated for pushing.
+uvx pup-sit@latest
+
+# Test the CUSTOM built package.
+uv run --isolated --no-project --with (Get-Item dist/*.whl).FullName python -c "import pup_core; print(pup_core.__file__)"
 ```
 
-Always last. Get situated for release.
-If Mac/linux, use `bash sit.sh`.
-
-```shell
-./sit.ps1
-uvx cffconvert --validate
-uvx --with packaging validate-pyproject pyproject.toml
-uvx pup-check@latest
-```
-
-Recommended. Check docs. CTRL+c to quit.
+If `pup-sit` stops, fix the problem it shows and run it again.
+Optional: Check the docs (CTRL+C to quit).
 
 ```shell
 uv run python -m zensical serve
-```
-
-Required. Verify build.
-
-```shell
-uv run python -c "import shutil; from pathlib import Path; shutil.rmtree(Path('dist'), ignore_errors=True)"
-
-uv build
-uvx twine check dist/*
 ```
 
 ### Task 3. Commit, push, tag
@@ -315,30 +289,12 @@ git push origin $tag
 
 Verify that the GitHub Release and PyPI publication succeeded.
 
-## Release Recovery (Only As Needed)
-
-If PyPi publication workflow fails,
-check the workflow logs and service status:
-
-- <https://www.githubstatus.com/>
-- <https://status.python.org/>
-- <https://status.sigstore.dev/>
-
-Check whether the GitHub Release and PyPI distributions already exist
-before retrying.
-
-Re-run failed jobs from the GitHub Actions tab.
-If the rerun option is unavailable, use the GitHub CLI.
-Select the appropriate failed release run when prompted.
-
-```shell
-gh run list --workflow release-pypi.yml --limit 5
-gh run rerun --failed
-```
-
-Preserve existing version tags when retrying publication.
-
 ## Delete an Incorrect Tag (Only As Needed)
+
+Use only to correct an erroneous tag, not to retry a failed workflow.
+Do not reuse versions already published to PyPI or archived by Zenodo.
+Do not delete a tag after its version is on PyPI.
+Release a new version instead.
 
 ```shell
 git tag -d vX.Y.Z

@@ -2,8 +2,10 @@
 # SHARED STANDARD SOURCE: https://github.com/pup-pack/templates
 # ============================================================
 # .github/workflows/links.yml (ALL-REPOS)
+# REQ: To keep local changes, add CUSTOM to the line above.
+#      pup-up will then skip updates to this file.
 # ============================================================
-# Updated: 2026-12-30
+# Updated: 2026-12-31
 #
 # WHY: Detect broken links in repository files automatically.
 # OBS: Uses PUP Link Checker defaults unless this repository

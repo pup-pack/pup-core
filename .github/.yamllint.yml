@@ -3,8 +3,10 @@
 # SOURCE: https://github.com/pup-pack/templates
 # ============================================================
 # .github/.yamllint.yml (ALL-REPOS)
+# REQ: To keep local changes, add CUSTOM to the line above.
+#      pup-up will then skip updates to this file.
 # ============================================================
-# Updated: 2026-12-23
+# Updated: 2026-12-31
 #
 # REQ: Repositories with YAML SHOULD validate their YAML files.
 # REQ: Linting rules SHOULD identify errors without introducing

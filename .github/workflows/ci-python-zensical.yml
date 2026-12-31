@@ -3,8 +3,10 @@
 # SOURCE: https://github.com/pup-pack/templates
 # ============================================================
 # .github/workflows/ci-python-zensical.yml (ALL-PY-SRC-REPOS)
+# REQ: To keep local changes, add CUSTOM to the line above.
+#      pup-up will then skip updates to this file.
 # ============================================================
-# Updated: 2026-12-23
+# Updated: 2026-12-31
 #
 # WHY: Continuous Integration (CI) ensures repository hygiene,
 #      Python correctness, testing, and documentation builds.

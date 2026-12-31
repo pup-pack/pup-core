@@ -3,8 +3,10 @@
 // SOURCE: https://github.com/pup-pack/templates
 // ============================================================
 // .vscode/extensions.json (ALL-PY-SRC-REPOS)
+// REQ: To keep local changes, add CUSTOM to the line above.
+//      pup-up will then skip updates to this file.
 // ============================================================
-// Updated: 2026-12-23
+// Updated: 2026-12-31
 //
 // WHY: Recommend a consistent set of tools to everyone working on the project.
 // REQ: Recommended extensions SHOULD support Windows, macOS, and Linux.

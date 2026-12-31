@@ -3,8 +3,10 @@
 # SOURCE: https://github.com/pup-pack/templates
 # ============================================================
 # .github/workflows/pre-release.yml (ALL-PY-SRC-PYPI-REPOS)
+# REQ: To keep local changes, add CUSTOM to the line above.
+#      pup-up will then skip updates to this file.
 # ============================================================
-# Updated: 2026-12-30
+# Updated: 2026-12-31
 #
 # WHY: Validate tagged Python package artifacts and generate
 #      release SBOMs (Software Bills of Materials) before release.

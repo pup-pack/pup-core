@@ -1,5 +1,10 @@
 # .\AGENTS.md (ALL-PY-REPOS)
 
+<!--
+REQ: To keep local changes, add CUSTOM to the line above.
+     pup-up will then skip updates to this file.
+-->
+
 ## WHY
 
 This repository uses a uniform, reproducible Python workflow

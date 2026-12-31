@@ -3,8 +3,10 @@
 // SOURCE: https://github.com/pup-pack/templates
 // ============================================================
 // .vscode/settings.json (ALL-PY-SRC-REPOS)
+// REQ: To keep local changes, add CUSTOM to the line above.
+//      pup-up will then skip updates to this file.
 // ============================================================
-// Updated: 2026-12-23
+// Updated: 2026-12-31
 //
 // WHY: Share formatting tools without changing each person's environment.
 // REQ: Shared settings MUST NOT modify Python environments, terminals,

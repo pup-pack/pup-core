@@ -3,8 +3,10 @@
 # SOURCE: https://github.com/pup-pack/templates
 # ============================================================
 # .editorconfig (ALL-REPOS)
+# REQ: To keep local changes, add CUSTOM to the line above.
+#      pup-up will then skip updates to this file.
 # ============================================================
-# Updated: 2026-12-23
+# Updated: 2026-12-31
 #
 # REQ: All professional GitHub project repositories SHOULD include .editorconfig.
 # WHY: Establish a cross-editor baseline so diffs stay clean and formatting
