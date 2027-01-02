@@ -240,14 +240,24 @@ $env:GITHUB_TOKEN = gh auth token
 # Update supporting files.
 uvx pup-up@latest --write
 
-# Get project situated for pushing.
+# Run the hooks twice. The first run may fix files. The second must pass.
+git add .
+uvx prek run --all-files
+git add .
+uvx prek run --all-files
+
+# Commit. pup-sit stops if there are uncommitted changes.
+git commit -m "Update shared files"
+
+# Preview the commands, then get project situated for pushing.
 uvx pup-sit@latest
+uvx pup-sit@latest --write
 
 # Test the CUSTOM built package.
 uv run --isolated --no-project --with (Get-Item dist/*.whl).FullName python -c "import pup_core; print(pup_core.__file__)"
 ```
 
-If `pup-sit` stops, fix the problem it shows and run it again.
+If `pup-sit` stops, fix the problem it shows, commit, and run it again.
 Optional: Check the docs (CTRL+C to quit).
 
 ```shell
