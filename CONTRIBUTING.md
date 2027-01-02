@@ -7,6 +7,7 @@ CONTRIBUTING.md (ALL-PY-SRC-REPOS)
 REQ: To keep local changes, add CUSTOM to the line above.
      pup-up will then skip updates to this file.
 ============================================================
+WHAT: How to set up the project, check changes, and contribute.
 -->
 
 # Contributing
@@ -95,9 +96,14 @@ git push -u origin main
 An optional command automates the environment preparation,
 quality checks, and validation steps described above.
 It works the same on Windows, macOS, and Linux.
+Commit or stash your changes first.
 
 ```shell
+# preview: list the commands without running them
 uvx pup-sit@latest
+
+# run the commands and change files
+uvx pup-sit@latest --write
 ```
 
 ## Release

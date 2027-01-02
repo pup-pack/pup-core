@@ -8,6 +8,8 @@
 # ============================================================
 # Updated: 2026-12-31
 #
+# WHAT: Settings for yamllint, which checks YAML files for errors.
+#
 # REQ: Repositories with YAML SHOULD validate their YAML files.
 # REQ: Linting rules SHOULD identify errors without introducing
 #      unnecessary style requirements.
